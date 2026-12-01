@@ -1,5 +1,11 @@
 # @bztes/vibes-mailcore
 
+## 0.4.0
+
+### Minor Changes
+
+- [`4563b01`](https://github.com/bztes/vibes-kurir/commit/4563b018859f433f7750f41b767e7d5b0bc62b67) Thanks [@bztes](https://github.com/bztes)! - Rename the Docker volumes to `kurir_*`. Existing installs must copy their old volumes before upgrading, see "Upgrading from Mailcore" in the README.
+
 ## 0.3.0
 
 ### Minor Changes
