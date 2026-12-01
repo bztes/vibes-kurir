@@ -7,25 +7,25 @@
 services:
   app:
     profiles: [app]
-  # Self-signed certificate for local dev, created once in MAILCORE_CERT_DIR.
+  # Self-signed certificate for local dev, created once in CERT_DIR.
   certs:
     build: docker/postfix
     entrypoint:
       - sh
       - -c
       - |
-        [ -f /certs/$$MAILCORE_HOSTNAME.crt ] || openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
-          -subj /CN=$$MAILCORE_HOSTNAME -keyout /certs/$$MAILCORE_HOSTNAME.key -out /certs/$$MAILCORE_HOSTNAME.crt
+        [ -f /certs/$$MAIL_HOSTNAME.crt ] || openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
+          -subj /CN=$$MAIL_HOSTNAME -keyout /certs/$$MAIL_HOSTNAME.key -out /certs/$$MAIL_HOSTNAME.crt
     environment:
-      MAILCORE_HOSTNAME: ${MAILCORE_HOSTNAME}
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME:-${MAILCORE_HOSTNAME}}
     volumes:
-      - ${MAILCORE_CERT_DIR:-./data/certs}:/certs
+      - ${CERT_DIR:-${MAILCORE_CERT_DIR:-./data/certs}}:/certs
   postfix:
     depends_on:
       certs: { condition: service_completed_successfully }
     volumes: !override
       - ./docker/postfix:/config:ro
-      - ${MAILCORE_CERT_DIR:-./data/certs}:/certs:ro
+      - ${CERT_DIR:-${MAILCORE_CERT_DIR:-./data/certs}}:/certs:ro
       - ${POSTFIX_QUEUE_VOLUME:-postfix-queue}:/var/spool/postfix
   dovecot:
     depends_on:
@@ -34,7 +34,7 @@ services:
       - 127.0.0.1:8080:8080
     volumes: !override
       - ./docker/dovecot:/config:ro
-      - ${MAILCORE_CERT_DIR:-./data/certs}:/certs:ro
+      - ${CERT_DIR:-${MAILCORE_CERT_DIR:-./data/certs}}:/certs:ro
       - ${DOVECOT_MAIL_VOLUME:-mail}:/srv/vmail
   rspamd:
     volumes: !override

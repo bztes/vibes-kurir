@@ -7,12 +7,12 @@
 	const { _current, _password } = changePassword.fields;
 </script>
 
-<svelte:head><title>Settings · Mailcore</title></svelte:head>
+<svelte:head><title>Settings · Kurir</title></svelte:head>
 
 <h1 class="mb-6 text-2xl font-semibold tracking-tight">Settings</h1>
 
 <div class="grid max-w-lg gap-6">
-	<Card title="Your password" description="For signing in to Mailcore as {me.email}.">
+	<Card title="Your password" description="For signing in to Kurir as {me.email}.">
 		<form
 			{...changePassword.enhance(async (f) => {
 				if (await f.submit()) f.element.reset();

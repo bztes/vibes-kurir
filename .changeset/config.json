@@ -1,6 +1,6 @@
 {
 	"$schema": "https://unpkg.com/@changesets/config@4.0.1/schema.json",
-	"changelog": ["@changesets/changelog-github", { "repo": "bztes/vibes-mailcore" }],
+	"changelog": ["@changesets/changelog-github", { "repo": "bztes/vibes-kurir" }],
 	"commit": false,
 	"fixed": [],
 	"linked": [],

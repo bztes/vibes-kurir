@@ -30,7 +30,7 @@
 	const { email, name, _password, admin } = createAccount.fields;
 </script>
 
-<svelte:head><title>Accounts · Mailcore</title></svelte:head>
+<svelte:head><title>Accounts · Kurir</title></svelte:head>
 
 <div class="mb-6 flex items-center justify-between gap-4">
 	<div>

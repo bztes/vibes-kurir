@@ -5,7 +5,7 @@
 	let recovery = $state(false);
 </script>
 
-<svelte:head><title>Two-factor authentication · Mailcore</title></svelte:head>
+<svelte:head><title>Two-factor authentication · Kurir</title></svelte:head>
 
 <div class="mb-8 text-center">
 	<h1 class="text-xl font-semibold">Two-factor authentication</h1>

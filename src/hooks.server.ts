@@ -12,9 +12,9 @@ export const init: ServerInit = async () => {
 
 	try {
 		const n = await syncDkimKeys();
-		console.log(`[mailcore] Synced ${n} DKIM key(s) to redis`);
+		console.log(`Synced ${n} DKIM key(s) to redis`);
 	} catch (e) {
-		console.error('[mailcore] DKIM sync failed, outgoing mail will be unsigned:', e);
+		console.error('DKIM sync failed, outgoing mail will be unsigned:', e);
 	}
 };
 

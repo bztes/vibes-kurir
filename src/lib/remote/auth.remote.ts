@@ -57,7 +57,7 @@ export const setup = form(
 		const passwordHash = await hashPassword(_password);
 		const id = await db.transaction(async (tx) => {
 			// Serialize concurrent sign-ups so only the first one wins.
-			await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('mailcore:setup'))`);
+			await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('setup'))`);
 			const [existing] = await tx.select({ id: account.id }).from(account).limit(1);
 			if (existing) return null;
 			const [row] = await tx
@@ -68,7 +68,7 @@ export const setup = form(
 		});
 		if (!id) invalid('Sign-up is closed. Sign in instead.');
 
-		console.log(`[mailcore] Created admin account ${email}`);
+		console.log(`Created admin account ${email}`);
 		redirect(303, await startLogin(id));
 	}
 );

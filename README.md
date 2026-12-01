@@ -1,4 +1,4 @@
-# Mailcore
+# Kurir
 
 A small self-hosted mail server (postfix, dovecot, rspamd) with a simple web UI to manage domains, mailboxes and aliases. Development notes are in [CONTRIBUTING.md](CONTRIBUTING.md).
 
@@ -20,13 +20,15 @@ Each port can be changed in `.env` (`POSTFIX_SMTP_PORT`, `DOVECOT_IMAPS_PORT`, `
    - `A` record `admin.example.com` → server IP
    - Reverse DNS (PTR) of the server IP → `mail.example.com`, set at your hosting provider
 2. **Reverse proxy**: proxy `https://admin.example.com` to the app port (pass `X-Forwarded-For`) and get a TLS certificate for `mail.example.com`, which postfix and dovecot use.
-3. **Config**: `cp .env.example .env` and fill it in. Point `MAILCORE_CERT_DIR` to the folder holding `mail.example.com.crt` and `.key` (for Caddy in Docker, inside its data volume).
+3. **Config**: `cp .env.example .env` and fill it in. Point `CERT_DIR` to the folder holding `mail.example.com.crt` and `.key` (for Caddy in Docker, inside its data volume).
 
 **Backups** (not included):
 
 - volume `mailcore_postgres`: database
 - volume `mailcore_mail`: emails
 - volume `mailcore_redis`: DKIM keys (without them you must publish new DKIM records after a restore)
+
+**Upgrading from Mailcore**: the compose project is now called `mail`, so stop the old containers first with `docker compose -p mailcore down`, then `docker compose up -d`. Volumes and the old `MAILCORE_*` variables keep working; new names are `MAIL_HOSTNAME`, `CERT_DIR` and `IMAGE_TAG`.
 
 **Migrating**: create domains and mailboxes in the UI, copy mail with [imapsync](https://imapsync.lamiral.info/), switch MX records last.
 

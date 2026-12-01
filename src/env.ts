@@ -13,7 +13,7 @@ export const variables = defineEnvVars({
 		description: 'Redis used by rspamd. The app writes DKIM keys into it.',
 		schema: v.optional(v.string(), 'redis://localhost:6379')
 	},
-	MAILCORE_HOSTNAME: {
+	MAIL_HOSTNAME: {
 		description:
 			'Public hostname of the mail server, e.g. mail.example.com. MX records point here.',
 		schema: required

@@ -2,7 +2,7 @@
 set -eu
 
 cp /config/main.cf /config/master.cf /etc/postfix/
-postconf -e "myhostname=$MAILCORE_HOSTNAME" "smtpd_tls_chain_files=/certs/$MAILCORE_HOSTNAME.key,/certs/$MAILCORE_HOSTNAME.crt"
+postconf -e "myhostname=$MAIL_HOSTNAME" "smtpd_tls_chain_files=/certs/$MAIL_HOSTNAME.key,/certs/$MAIL_HOSTNAME.crt"
 
 # Lookup tables for the app's mail_* views (read-only role).
 mkdir -p /etc/postfix/pgsql

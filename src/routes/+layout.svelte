@@ -8,7 +8,7 @@
 
 <svelte:head>
 	<link rel="icon" href={favicon} />
-	<title>Mailcore</title>
+	<title>Kurir</title>
 </svelte:head>
 
 {@render children()}

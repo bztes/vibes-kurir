@@ -4,8 +4,8 @@ set -eu
 mkdir -p /etc/dovecot/generated /etc/dovecot/sieve
 cat > /etc/dovecot/generated/local.conf <<CONF
 ssl_server {
-  cert_file = /certs/$MAILCORE_HOSTNAME.crt
-  key_file = /certs/$MAILCORE_HOSTNAME.key
+  cert_file = /certs/$MAIL_HOSTNAME.crt
+  key_file = /certs/$MAIL_HOSTNAME.key
 }
 pgsql postgres {
   parameters {

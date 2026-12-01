@@ -24,7 +24,7 @@
 	const { name, ownerId } = createDomain.fields;
 </script>
 
-<svelte:head><title>Domains · Mailcore</title></svelte:head>
+<svelte:head><title>Domains · Kurir</title></svelte:head>
 
 <div class="mb-6 flex items-center justify-between gap-4">
 	<div>

@@ -6,10 +6,10 @@
 	const form = $derived(signUp ? setup : login);
 </script>
 
-<svelte:head><title>{signUp ? 'Set up' : 'Sign in'} · Mailcore</title></svelte:head>
+<svelte:head><title>{signUp ? 'Set up' : 'Sign in'} · Kurir</title></svelte:head>
 
 <div class="mb-8 text-center">
-	<h1 class="text-xl font-semibold">{signUp ? 'Set up Mailcore' : 'Sign in to Mailcore'}</h1>
+	<h1 class="text-xl font-semibold">{signUp ? 'Set up Kurir' : 'Sign in to Kurir'}</h1>
 	{#if signUp}
 		<p class="mt-2 text-sm text-zinc-500">Create the admin account. Sign-up closes after this.</p>
 	{/if}

@@ -1,16 +1,16 @@
-name: mailcore
+name: mail
 
 services:
   # --- Admin UI ------------------------------------------------------------
   app:
     # Released images from ghcr.io; `--build` builds them from this checkout instead.
     build: .
-    image: ghcr.io/bztes/vibes-mailcore-app:${MAILCORE_VERSION:-latest}
+    image: ghcr.io/bztes/vibes-kurir-app:${IMAGE_TAG:-${MAILCORE_VERSION:-latest}}
     restart: unless-stopped
     environment:
       APP_DATABASE_URL: postgres://mailcore:${POSTGRES_PASSWORD}@postgres:5432/mailcore
       APP_REDIS_URL: redis://redis:6379
-      MAILCORE_HOSTNAME: ${MAILCORE_HOSTNAME}
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME:-${MAILCORE_HOSTNAME}}
       APP_DEFAULT_MAILBOX_GB: ${APP_DEFAULT_MAILBOX_GB:-5}
       APP_DOVEADM_URL: http://dovecot:8080
       DOVECOT_DOVEADM_PASSWORD: ${DOVECOT_DOVEADM_PASSWORD:?set DOVECOT_DOVEADM_PASSWORD in .env}
@@ -30,15 +30,15 @@ services:
   # in (dovecot, rspamd and postgres on top of the official images).
   postfix:
     build: docker/postfix
-    image: ghcr.io/bztes/vibes-mailcore-postfix:${MAILCORE_VERSION:-latest}
+    image: ghcr.io/bztes/vibes-kurir-postfix:${IMAGE_TAG:-${MAILCORE_VERSION:-latest}}
     restart: unless-stopped
     init: true
-    hostname: ${MAILCORE_HOSTNAME}
+    hostname: ${MAIL_HOSTNAME:-${MAILCORE_HOSTNAME}}
     environment:
-      MAILCORE_HOSTNAME: ${MAILCORE_HOSTNAME:?set MAILCORE_HOSTNAME in .env}
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME:-${MAILCORE_HOSTNAME:?set MAIL_HOSTNAME in .env}}
       POSTGRES_MAILSERVER_PASSWORD: ${POSTGRES_MAILSERVER_PASSWORD:?set POSTGRES_MAILSERVER_PASSWORD in .env}
     volumes:
-      - ${MAILCORE_CERT_DIR:-./data/certs}:/certs:ro
+      - ${CERT_DIR:-${MAILCORE_CERT_DIR:-./data/certs}}:/certs:ro
       - ${POSTFIX_QUEUE_VOLUME:-postfix-queue}:/var/spool/postfix
     ports:
       - ${POSTFIX_SMTP_PORT:-25}:25
@@ -51,16 +51,16 @@ services:
 
   dovecot:
     build: docker/dovecot
-    image: ghcr.io/bztes/vibes-mailcore-dovecot:${MAILCORE_VERSION:-latest}
+    image: ghcr.io/bztes/vibes-kurir-dovecot:${IMAGE_TAG:-${MAILCORE_VERSION:-latest}}
     restart: unless-stopped
-    hostname: ${MAILCORE_HOSTNAME}
+    hostname: ${MAIL_HOSTNAME:-${MAILCORE_HOSTNAME}}
     environment:
-      MAILCORE_HOSTNAME: ${MAILCORE_HOSTNAME:?set MAILCORE_HOSTNAME in .env}
+      MAIL_HOSTNAME: ${MAIL_HOSTNAME:-${MAILCORE_HOSTNAME:?set MAIL_HOSTNAME in .env}}
       POSTGRES_MAILSERVER_PASSWORD: ${POSTGRES_MAILSERVER_PASSWORD:?set POSTGRES_MAILSERVER_PASSWORD in .env}
       DOVECOT_DOVEADM_PASSWORD: ${DOVECOT_DOVEADM_PASSWORD}
       DOVECOT_AUTO_DELETE_DAYS: ${DOVECOT_AUTO_DELETE_DAYS:-30}
     volumes:
-      - ${MAILCORE_CERT_DIR:-./data/certs}:/certs:ro
+      - ${CERT_DIR:-${MAILCORE_CERT_DIR:-./data/certs}}:/certs:ro
       - ${DOVECOT_MAIL_VOLUME:-mail}:/srv/vmail
     ports:
       - ${DOVECOT_IMAPS_PORT:-993}:993
@@ -69,7 +69,7 @@ services:
 
   rspamd:
     build: docker/rspamd
-    image: ghcr.io/bztes/vibes-mailcore-rspamd:${MAILCORE_VERSION:-latest}
+    image: ghcr.io/bztes/vibes-kurir-rspamd:${IMAGE_TAG:-${MAILCORE_VERSION:-latest}}
     restart: unless-stopped
     init: true
     environment:
@@ -86,16 +86,17 @@ services:
   # shared resolvers).
   unbound:
     build: docker/unbound
-    image: ghcr.io/bztes/vibes-mailcore-unbound:${MAILCORE_VERSION:-latest}
+    image: ghcr.io/bztes/vibes-kurir-unbound:${IMAGE_TAG:-${MAILCORE_VERSION:-latest}}
     restart: unless-stopped
     init: true
 
   # --- Storage -------------------------------------------------------------
   postgres:
     build: docker/postgres
-    image: ghcr.io/bztes/vibes-mailcore-postgres:${MAILCORE_VERSION:-latest}
+    image: ghcr.io/bztes/vibes-kurir-postgres:${IMAGE_TAG:-${MAILCORE_VERSION:-latest}}
     restart: unless-stopped
     environment:
+      # role and database names from before the rename, kept for existing databases
       POSTGRES_USER: mailcore
       POSTGRES_DB: mailcore
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
@@ -114,9 +115,15 @@ services:
     volumes:
       - ${REDIS_VOLUME:-redis}:/data
 
+# Volume names from before the rename, so existing installs keep their data.
 volumes:
   postgres:
+    name: mailcore_postgres
   redis:
+    name: mailcore_redis
   rspamd:
+    name: mailcore_rspamd
   mail:
+    name: mailcore_mail
   postfix-queue:
+    name: mailcore_postfix-queue

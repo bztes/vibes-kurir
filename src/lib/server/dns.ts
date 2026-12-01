@@ -1,5 +1,5 @@
 import { Resolver } from 'node:dns/promises';
-import { MAILCORE_HOSTNAME } from '$app/env/private';
+import { MAIL_HOSTNAME } from '$app/env/private';
 import type { Domain } from './db/schema';
 
 // Ask public resolvers so results aren't stuck in a local cache after the user edits DNS.
@@ -31,7 +31,7 @@ async function txt(name: string) {
 }
 
 export function expectedRecords(d: Pick<Domain, 'dkimSelector' | 'dkimPublicKey'>) {
-	const host = MAILCORE_HOSTNAME!;
+	const host = MAIL_HOSTNAME!;
 	return {
 		mx: `10 ${host}.`,
 		spf: 'v=spf1 mx -all',
@@ -42,7 +42,7 @@ export function expectedRecords(d: Pick<Domain, 'dkimSelector' | 'dkimPublicKey'
 
 export async function checkDns(d: Pick<Domain, 'name' | 'dkimSelector' | 'dkimPublicKey'>) {
 	const expected = expectedRecords(d);
-	const host = trimDot(MAILCORE_HOSTNAME!);
+	const host = trimDot(MAIL_HOSTNAME!);
 
 	const [mx, rootTxt, dkimTxt, dmarcTxt] = await Promise.all([
 		resolver.resolveMx(d.name).catch(() => []),

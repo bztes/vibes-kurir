@@ -52,9 +52,9 @@ describe('totp', () => {
 		const uri = new URL(otpauthUri(rfcSecret, 'admin@example.com'));
 		expect(uri.protocol).toBe('otpauth:');
 		expect(uri.host).toBe('totp');
-		expect(decodeURIComponent(uri.pathname)).toBe('/Mailcore:admin@example.com');
+		expect(decodeURIComponent(uri.pathname)).toBe('/Kurir:admin@example.com');
 		expect(uri.searchParams.get('secret')).toBe(rfcSecret);
-		expect(uri.searchParams.get('issuer')).toBe('Mailcore');
+		expect(uri.searchParams.get('issuer')).toBe('Kurir');
 	});
 
 	it('generates 10 unique recovery codes', () => {

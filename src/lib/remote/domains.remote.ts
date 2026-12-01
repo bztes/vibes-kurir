@@ -2,7 +2,7 @@ import * as v from 'valibot';
 import { invalid, redirect } from '@sveltejs/kit';
 import { and, asc, count, eq, isNotNull, or, sql } from 'drizzle-orm';
 import { form, query } from '$app/server';
-import { APP_DEFAULT_MAILBOX_GB, MAILCORE_HOSTNAME } from '$app/env/private';
+import { APP_DEFAULT_MAILBOX_GB, MAIL_HOSTNAME } from '$app/env/private';
 import { db } from '#lib/server/db/index.js';
 import { account, alias, domain, domainManager, mailbox } from '#lib/server/db/schema.js';
 import { requireUser } from '#lib/server/auth.js';
@@ -88,7 +88,7 @@ export const getDomain = query(domainName, async (name) => {
 		name: d.name,
 		active: d.active,
 		verified: !!d.verifiedAt,
-		mailHostname: MAILCORE_HOSTNAME!,
+		mailHostname: MAIL_HOSTNAME!,
 		/** pre-filled size limit for new mailboxes */
 		defaultQuotaGb: APP_DEFAULT_MAILBOX_GB,
 		managers,

@@ -15,7 +15,7 @@
 	const domain = $derived(await getDomain(params.name));
 </script>
 
-<svelte:head><title>{domain.name} · Mailcore</title></svelte:head>
+<svelte:head><title>{domain.name} · Kurir</title></svelte:head>
 
 <a
 	href={resolve('/(app)')}

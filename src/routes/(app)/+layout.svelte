@@ -49,7 +49,7 @@
 						/>
 					</svg>
 				</span>
-				Mailcore
+				Kurir
 			</a>
 			<nav class="flex gap-1">
 				{#each nav as item (item.href)}
