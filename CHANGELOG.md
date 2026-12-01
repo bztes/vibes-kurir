@@ -1,5 +1,11 @@
 # @bztes/vibes-mailcore
 
+## 0.3.0
+
+### Minor Changes
+
+- [`b2cfcf7`](https://github.com/bztes/vibes-kurir/commit/b2cfcf72befc72c38fc58d518aa18f78c7f3ec64) Thanks [@bztes](https://github.com/bztes)! - Rename to Kurir
+
 ## 0.2.0
 
 ### Minor Changes
