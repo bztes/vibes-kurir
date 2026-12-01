@@ -24,11 +24,21 @@ Each port can be changed in `.env` (`POSTFIX_SMTP_PORT`, `DOVECOT_IMAPS_PORT`, `
 
 **Backups** (not included):
 
-- volume `mailcore_postgres`: database
-- volume `mailcore_mail`: emails
-- volume `mailcore_redis`: DKIM keys (without them you must publish new DKIM records after a restore)
+- volume `kurir_postgres`: database
+- volume `kurir_mail`: emails
+- volume `kurir_redis`: DKIM keys (without them you must publish new DKIM records after a restore)
 
-**Upgrading from Mailcore**: the compose project is now called `mail`, so stop the old containers first with `docker compose -p mailcore down`, then `docker compose up -d`. Volumes and the old `MAILCORE_*` variables keep working; new names are `MAIL_HOSTNAME`, `CERT_DIR` and `IMAGE_TAG`.
+**Upgrading from Mailcore**: volumes are now called `kurir_*` and the compose project `mail`. Stop the old stack (`docker compose -p mailcore down`, without `-v`), then copy each old volume to its new name before `docker compose up -d`. Check `docker volume ls` for the old prefix (`mailcore_` by default):
+
+```sh
+old=mailcore
+for v in postgres redis mail rspamd postfix-queue; do
+  docker volume create kurir_$v
+  docker run --rm -v ${old}_$v:/from:ro -v kurir_$v:/to alpine cp -a /from/. /to/
+done
+```
+
+The old volumes stay as a backup; remove them once everything works. Alternatively keep them by setting `POSTGRES_VOLUME=mailcore_postgres` etc. in `.env`. The old `MAILCORE_*` variables keep working; new names are `MAIL_HOSTNAME`, `CERT_DIR` and `IMAGE_TAG`.
 
 **Migrating**: create domains and mailboxes in the UI, copy mail with [imapsync](https://imapsync.lamiral.info/), switch MX records last.
 

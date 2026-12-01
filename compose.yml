@@ -115,15 +115,15 @@ services:
     volumes:
       - ${REDIS_VOLUME:-redis}:/data
 
-# Volume names from before the rename, so existing installs keep their data.
+# Fixed names, independent of the compose project name.
 volumes:
   postgres:
-    name: mailcore_postgres
+    name: kurir_postgres
   redis:
-    name: mailcore_redis
+    name: kurir_redis
   rspamd:
-    name: mailcore_rspamd
+    name: kurir_rspamd
   mail:
-    name: mailcore_mail
+    name: kurir_mail
   postfix-queue:
-    name: mailcore_postfix-queue
+    name: kurir_postfix-queue
