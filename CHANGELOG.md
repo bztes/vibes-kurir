@@ -1,5 +1,11 @@
 # @bztes/vibes-mailcore
 
+## 0.5.1
+
+### Patch Changes
+
+- [`37f8abe`](https://github.com/bztes/vibes-kurir/commit/37f8abea4c0f4c791974ae5935a6a80faf1b756a) Thanks [@bztes](https://github.com/bztes)! - Dark mode and app icon in the header.
+
 ## 0.5.0
 
 ### Minor Changes
