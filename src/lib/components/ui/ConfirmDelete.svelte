@@ -57,7 +57,7 @@
 		{#each Object.entries(hidden) as [name, value] (name)}
 			<input type="hidden" {name} {value} />
 		{/each}
-		<p class="text-sm text-zinc-600">{message}</p>
+		<p class="text-sm text-fg-muted">{message}</p>
 		{#each form.fields.allIssues() ?? [] as issue (issue.message)}
 			<Alert tone="error">{issue.message}</Alert>
 		{/each}

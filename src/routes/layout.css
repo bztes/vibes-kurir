@@ -2,10 +2,65 @@
 
 @theme {
 	--font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+	/*
+	 * Semantic colors. Each is light-dark(<light>, <dark>) and follows the
+	 * page's color-scheme, so components never need `dark:` variants.
+	 */
+
+	/* Backgrounds */
+	--color-canvas: light-dark(var(--color-zinc-50), var(--color-zinc-950));
+	--color-surface: light-dark(var(--color-white), var(--color-zinc-900));
+	--color-subtle: light-dark(
+		var(--color-zinc-50),
+		color-mix(in oklab, var(--color-zinc-800) 50%, transparent)
+	);
+	--color-fill: light-dark(var(--color-zinc-100), var(--color-zinc-800));
+
+	/* Borders */
+	--color-line: light-dark(var(--color-zinc-200), var(--color-zinc-800));
+	--color-line-subtle: light-dark(var(--color-zinc-100), var(--color-zinc-800));
+	--color-line-strong: light-dark(var(--color-zinc-300), var(--color-zinc-700));
+
+	/* Text */
+	--color-fg: light-dark(var(--color-zinc-900), var(--color-zinc-100));
+	--color-fg-2: light-dark(var(--color-zinc-700), var(--color-zinc-300));
+	--color-fg-muted: light-dark(var(--color-zinc-500), var(--color-zinc-400));
+	--color-fg-faint: light-dark(var(--color-zinc-400), var(--color-zinc-500));
+
+	/* Inverted (primary buttons, checkboxes, meters) */
+	--color-inverted: light-dark(var(--color-zinc-900), var(--color-zinc-100));
+	--color-inverted-hover: light-dark(var(--color-zinc-700), var(--color-zinc-300));
+	--color-fg-inverted: light-dark(var(--color-white), var(--color-zinc-900));
+
+	/* Status */
+	--color-success: light-dark(var(--color-emerald-600), var(--color-emerald-400));
+	--color-success-fg: light-dark(var(--color-emerald-700), var(--color-emerald-300));
+	--color-success-bg: light-dark(
+		var(--color-emerald-50),
+		color-mix(in oklab, var(--color-emerald-500) 10%, transparent)
+	);
+	--color-warning-fg: light-dark(var(--color-amber-700), var(--color-amber-300));
+	--color-warning-bg: light-dark(
+		var(--color-amber-50),
+		color-mix(in oklab, var(--color-amber-500) 10%, transparent)
+	);
+	--color-danger: light-dark(var(--color-rose-600), var(--color-rose-400));
+	--color-danger-fg: light-dark(var(--color-rose-700), var(--color-rose-300));
+	--color-danger-bg: light-dark(
+		var(--color-rose-50),
+		color-mix(in oklab, var(--color-rose-500) 10%, transparent)
+	);
+	--color-info-fg: light-dark(var(--color-indigo-700), var(--color-indigo-300));
+	--color-info-bg: light-dark(
+		var(--color-indigo-50),
+		color-mix(in oklab, var(--color-indigo-500) 10%, transparent)
+	);
 }
 
 @layer base {
 	html {
-		@apply bg-zinc-50 text-zinc-900 antialiased;
+		color-scheme: light dark;
+		@apply bg-canvas text-fg antialiased;
 	}
 }

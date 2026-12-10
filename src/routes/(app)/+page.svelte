@@ -29,7 +29,7 @@
 <div class="mb-6 flex items-center justify-between gap-4">
 	<div>
 		<h1 class="text-2xl font-semibold tracking-tight">Domains</h1>
-		<p class="mt-1 text-sm text-zinc-500">Each domain has its own mailboxes and aliases.</p>
+		<p class="mt-1 text-sm text-fg-muted">Each domain has its own mailboxes and aliases.</p>
 	</div>
 	<Button onclick={() => (adding = true)}><PlusIcon /> Add domain</Button>
 </div>
@@ -37,31 +37,31 @@
 {#if domains.length === 0}
 	<Card>
 		<div class="grid place-items-center gap-3 py-10 text-center">
-			<div class="grid size-11 place-items-center rounded-full bg-zinc-100 text-zinc-500">
+			<div class="grid size-11 place-items-center rounded-full bg-fill text-fg-muted">
 				<GlobeIcon class="size-5" />
 			</div>
 			<div>
 				<p class="font-medium">No domains yet</p>
-				<p class="mt-1 text-sm text-zinc-500">Add the domain you want to receive mail for.</p>
+				<p class="mt-1 text-sm text-fg-muted">Add the domain you want to receive mail for.</p>
 			</div>
 			<Button variant="secondary" onclick={() => (adding = true)}><PlusIcon /> Add domain</Button>
 		</div>
 	</Card>
 {:else}
 	<Card flush>
-		<ul class="divide-y divide-zinc-100">
+		<ul class="divide-y divide-line-subtle">
 			{#each domains as d (d.id)}
 				<li>
 					<a
 						href={resolve('/(app)/domains/[name]', { name: d.name })}
-						class="flex items-center gap-4 px-5 py-4 hover:bg-zinc-50"
+						class="flex items-center gap-4 px-5 py-4 hover:bg-subtle"
 					>
-						<div class="grid size-9 place-items-center rounded-lg bg-zinc-100 text-zinc-500">
+						<div class="grid size-9 place-items-center rounded-lg bg-fill text-fg-muted">
 							<GlobeIcon class="size-4" />
 						</div>
 						<div class="min-w-0 flex-1">
 							<p class="truncate font-medium">{d.name}</p>
-							<p class="text-sm text-zinc-500">
+							<p class="text-sm text-fg-muted">
 								{d.mailboxes} mailbox{d.mailboxes === 1 ? '' : 'es'} · {d.aliases} alias{d.aliases ===
 								1
 									? ''
@@ -71,7 +71,7 @@
 						</div>
 						{#if !d.verified}<Badge tone="warn">Not verified</Badge>{/if}
 						{#if !d.active}<Badge>Disabled</Badge>{/if}
-						<ChevronRightIcon class="size-4 text-zinc-400" />
+						<ChevronRightIcon class="size-4 text-fg-faint" />
 					</a>
 				</li>
 			{/each}

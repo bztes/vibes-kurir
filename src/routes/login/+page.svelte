@@ -11,11 +11,11 @@
 <div class="mb-8 text-center">
 	<h1 class="text-xl font-semibold">{signUp ? 'Set up Kurir' : 'Sign in to Kurir'}</h1>
 	{#if signUp}
-		<p class="mt-2 text-sm text-zinc-500">Create the admin account. Sign-up closes after this.</p>
+		<p class="mt-2 text-sm text-fg-muted">Create the admin account. Sign-up closes after this.</p>
 	{/if}
 </div>
 
-<form {...form} class="grid gap-4 rounded-xl border border-zinc-200 bg-white p-6 shadow-xs">
+<form {...form} class="grid gap-4 rounded-xl border border-line bg-surface p-6 shadow-xs">
 	{#each form.fields.allIssues()?.filter((i) => !i.path.length) ?? [] as issue (issue.message)}
 		<Alert tone="error">{issue.message}</Alert>
 	{/each}

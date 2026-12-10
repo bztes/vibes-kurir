@@ -36,7 +36,7 @@
 	{/snippet}
 
 	{#if domain.aliases.length === 0}
-		<div class="flex items-center gap-3 px-5 py-6 text-sm text-zinc-500">
+		<div class="flex items-center gap-3 px-5 py-6 text-sm text-fg-muted">
 			<ForwardIcon class="size-4" /> No aliases yet.
 		</div>
 	{:else}
@@ -54,16 +54,16 @@
 						<tr class={t.tr()}>
 							<td class={t.td()}>
 								<div class="flex items-center gap-2">
-									<span class="font-medium text-zinc-900">{a.address}</span>
+									<span class="font-medium text-fg">{a.address}</span>
 									{#if a.catchAll}<Badge tone="info">Catch-all</Badge>{/if}
 									{#if !a.active}<Badge>Disabled</Badge>{/if}
 								</div>
 							</td>
 							<td class={t.td()}>
 								<div class="flex flex-wrap items-center gap-1.5">
-									<ArrowRightIcon class="size-3.5 text-zinc-400" />
+									<ArrowRightIcon class="size-3.5 text-fg-faint" />
 									{#each a.destinations as dest (dest)}
-										<span class="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-700">
+										<span class="rounded bg-fill px-1.5 py-0.5 text-xs text-fg-2">
 											{dest}
 										</span>
 									{/each}

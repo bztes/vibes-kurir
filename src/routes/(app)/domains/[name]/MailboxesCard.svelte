@@ -33,7 +33,7 @@
 	{/snippet}
 
 	{#if domain.mailboxes.length === 0}
-		<div class="flex items-center gap-3 px-5 py-6 text-sm text-zinc-500">
+		<div class="flex items-center gap-3 px-5 py-6 text-sm text-fg-muted">
 			<InboxIcon class="size-4" /> No mailboxes yet.
 		</div>
 	{:else}
@@ -53,20 +53,22 @@
 						<tr class={t.tr()}>
 							<td class={t.td()}>
 								<div class="flex items-center gap-2">
-									<span class="font-medium text-zinc-900">{m.address}</span>
+									<span class="font-medium text-fg">{m.address}</span>
 									{#if !m.active}<Badge>Disabled</Badge>{/if}
 								</div>
-								{#if m.name}<div class="text-xs text-zinc-500">{m.name}</div>{/if}
+								{#if m.name}<div class="text-xs text-fg-muted">
+										{m.name}
+									</div>{/if}
 							</td>
 							<td class={t.td({ class: 'min-w-40' })}>
-								<div class="text-xs text-zinc-500">
+								<div class="text-xs text-fg-muted">
 									{m.usedBytes === undefined ? '–' : formatBytes(m.usedBytes)} of {formatBytes(
 										m.quotaBytes
 									)}
 								</div>
-								<div class="mt-1 h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-zinc-100">
+								<div class="mt-1 h-1.5 w-full max-w-40 overflow-hidden rounded-full bg-fill">
 									<div
-										class={['h-full rounded-full', pct > 90 ? 'bg-rose-500' : 'bg-zinc-800']}
+										class={['h-full rounded-full', pct > 90 ? 'bg-rose-500' : 'bg-inverted']}
 										style:width="{pct}%"
 									></div>
 								</div>

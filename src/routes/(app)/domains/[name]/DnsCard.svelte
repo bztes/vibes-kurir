@@ -67,20 +67,18 @@
 	{/if}
 
 	<details open={problems > 0} class="group">
-		<summary
-			class="cursor-pointer text-sm font-medium text-zinc-600 select-none hover:text-zinc-900"
-		>
+		<summary class="cursor-pointer text-sm font-medium text-fg-muted select-none hover:text-fg">
 			<span class="group-open:hidden">Show records</span>
 			<span class="hidden group-open:inline">Hide records</span>
 		</summary>
 
 		<ul class="mt-4 grid gap-3">
 			{#each records as r (r.key)}
-				<li class="rounded-lg border border-zinc-200 p-4">
+				<li class="rounded-lg border border-line p-4">
 					<div class="flex flex-wrap items-center justify-between gap-2">
 						<div class="flex items-center gap-2">
 							{#if r.status === 'ok'}
-								<CircleCheckIcon class="size-4 text-emerald-600" />
+								<CircleCheckIcon class="size-4 text-success" />
 							{:else if r.status === 'warn'}
 								<CircleAlertIcon class="size-4 text-amber-500" />
 							{:else}
@@ -92,17 +90,17 @@
 					</div>
 
 					<dl class="mt-3 grid grid-cols-[4.5rem_1fr] gap-x-3 gap-y-1.5 text-sm">
-						<dt class="text-zinc-500">Type</dt>
+						<dt class="text-fg-muted">Type</dt>
 						<dd class="font-mono">{r.type}</dd>
-						<dt class="text-zinc-500">Name</dt>
+						<dt class="text-fg-muted">Name</dt>
 						<dd class="flex items-center gap-1">
 							<span class="font-mono break-all">{r.host}</span>
 							<CopyButton value={r.host} label="Copy name" />
 							{#if r.host !== '@'}
-								<span class="text-xs text-zinc-400">({r.host}.{name})</span>
+								<span class="text-xs text-fg-faint">({r.host}.{name})</span>
 							{/if}
 						</dd>
-						<dt class="text-zinc-500">Value</dt>
+						<dt class="text-fg-muted">Value</dt>
 						<dd class="flex items-start gap-1">
 							<span class="font-mono text-xs leading-5 break-all">{r.value}</span>
 							<CopyButton value={r.value} label="Copy value" />
@@ -110,7 +108,7 @@
 					</dl>
 
 					{#if r.status !== 'ok'}
-						<p class="mt-3 text-xs text-zinc-500">
+						<p class="mt-3 text-xs text-fg-muted">
 							{#if r.hint}{r.hint}{:else if r.found.length}Currently: <span
 									class="font-mono break-all"
 								>
@@ -122,7 +120,7 @@
 			{/each}
 		</ul>
 
-		<p class="mt-4 text-xs text-zinc-500">
+		<p class="mt-4 text-xs text-fg-muted">
 			Once per server: your hosting provider must set the reverse DNS (PTR) of the server's IP to
 			<span class="font-mono">{mailHostname}</span>, and
 			<span class="font-mono">{mailHostname}</span> needs an A record pointing to the server.

@@ -15,12 +15,12 @@
 <button
 	type="button"
 	onclick={copy}
-	class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700"
+	class="inline-flex size-7 shrink-0 items-center justify-center rounded-md text-fg-faint hover:bg-fill hover:text-fg-2"
 	aria-label={label}
 	title={label}
 >
 	{#if copied}
-		<CheckIcon class="size-3.5 text-emerald-600" />
+		<CheckIcon class="size-3.5 text-success" />
 	{:else}
 		<CopyIcon class="size-3.5" />
 	{/if}

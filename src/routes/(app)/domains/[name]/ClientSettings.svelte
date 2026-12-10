@@ -15,24 +15,24 @@
 >
 	<div class="grid gap-4 sm:grid-cols-2">
 		{#each rows as row (row.label)}
-			<div class="rounded-lg bg-zinc-50 p-4">
+			<div class="rounded-lg bg-subtle p-4">
 				<p class="mb-2 text-sm font-medium">{row.label}</p>
 				<dl class="grid grid-cols-[5.5rem_1fr] gap-y-1 text-sm">
-					<dt class="text-zinc-500">Server</dt>
+					<dt class="text-fg-muted">Server</dt>
 					<dd class="flex items-center gap-1 font-mono">
 						{row.host}<CopyButton value={row.host} />
 					</dd>
-					<dt class="text-zinc-500">Port</dt>
+					<dt class="text-fg-muted">Port</dt>
 					<dd class="font-mono">{row.port}</dd>
-					<dt class="text-zinc-500">Security</dt>
+					<dt class="text-fg-muted">Security</dt>
 					<dd>{row.security}</dd>
-					<dt class="text-zinc-500">Username</dt>
+					<dt class="text-fg-muted">Username</dt>
 					<dd>Full email address</dd>
 				</dl>
 			</div>
 		{/each}
 	</div>
-	<p class="mt-3 text-xs text-zinc-500">
+	<p class="mt-3 text-xs text-fg-muted">
 		Port 587 with STARTTLS works too, if your app doesn't offer SSL/TLS on 465. Mail filters
 		(Sieve): <span class="font-mono">{mailHostname}</span>, port 4190, STARTTLS.
 	</p>

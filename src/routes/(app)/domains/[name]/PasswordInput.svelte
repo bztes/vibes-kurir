@@ -23,7 +23,7 @@
 		/>
 		<button
 			type="button"
-			class="absolute inset-y-0 right-0 grid w-9 place-items-center text-zinc-400 hover:text-zinc-700"
+			class="absolute inset-y-0 right-0 grid w-9 place-items-center text-fg-faint hover:text-fg-2"
 			onclick={() => (visible = !visible)}
 			aria-label={visible ? 'Hide password' : 'Show password'}
 		>
@@ -32,7 +32,7 @@
 	</div>
 	<button
 		type="button"
-		class="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+		class="inline-flex items-center gap-1.5 rounded-lg border border-line px-3 text-sm font-medium text-fg-2 hover:bg-subtle"
 		onclick={() => {
 			onGenerate(generatePassword());
 			visible = true;

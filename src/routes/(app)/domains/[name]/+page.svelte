@@ -19,7 +19,7 @@
 
 <a
 	href={resolve('/(app)')}
-	class="mb-4 inline-flex items-center gap-1 text-sm text-zinc-500 hover:text-zinc-900"
+	class="mb-4 inline-flex items-center gap-1 text-sm text-fg-muted hover:text-fg"
 >
 	<ArrowLeftIcon class="size-4" /> Domains
 </a>
@@ -45,7 +45,7 @@
 	<svelte:boundary>
 		<DnsCard name={domain.name} mailHostname={domain.mailHostname} verified={domain.verified} />
 		{#snippet pending()}
-			<div class="h-20 animate-pulse rounded-xl border border-zinc-200 bg-white"></div>
+			<div class="h-20 animate-pulse rounded-xl border border-line bg-surface"></div>
 		{/snippet}
 	</svelte:boundary>
 	<MailboxesCard {domain} />

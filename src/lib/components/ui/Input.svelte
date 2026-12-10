@@ -13,7 +13,7 @@
 	<div class="flex items-stretch">
 		<input class={input({ class: ['rounded-r-none', className ?? ''] })} {...rest} />
 		<span
-			class="flex items-center rounded-r-lg border border-l-0 border-zinc-300 bg-zinc-50 px-3 text-sm text-zinc-500"
+			class="flex items-center rounded-r-lg border border-l-0 border-line-strong bg-subtle px-3 text-sm text-fg-muted"
 		>
 			{suffix}
 		</span>

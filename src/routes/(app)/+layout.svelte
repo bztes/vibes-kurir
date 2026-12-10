@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
+	import icon from '#lib/assets/icon.svg';
 	import LogOutIcon from '@lucide/svelte/icons/log-out';
 	import { getMe, logout } from '#lib/remote/auth.remote.js';
 	import type { LayoutProps } from './$types';
@@ -33,22 +34,10 @@
 </script>
 
 <div class="min-h-dvh">
-	<header class="border-b border-zinc-200 bg-white">
+	<header class="border-b border-line bg-surface">
 		<div class="mx-auto flex h-14 max-w-5xl items-center gap-6 px-4 sm:px-6">
-			<a href={resolve('/(app)')} class="flex items-center gap-2 font-semibold">
-				<span class="grid size-7 place-items-center rounded-lg bg-zinc-900 text-white">
-					<svg
-						viewBox="0 0 24 24"
-						class="size-4"
-						fill="none"
-						stroke="currentColor"
-						stroke-width="2"
-					>
-						<path
-							d="m3 7 9 6 9-6M4 5h16a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1Z"
-						/>
-					</svg>
-				</span>
+			<a href={resolve('/(app)')} class="flex items-center gap-2 text-xl font-bold tracking-tight">
+				<img src={icon} alt="" class="size-6.5" />
 				Kurir
 			</a>
 			<nav class="flex gap-1">
@@ -57,7 +46,7 @@
 						href={item.href}
 						class={[
 							'rounded-md px-2.5 py-1.5 text-sm font-medium',
-							item.active ? 'bg-zinc-100 text-zinc-900' : 'text-zinc-500 hover:text-zinc-900'
+							item.active ? 'bg-fill text-fg' : 'text-fg-muted hover:text-fg'
 						]}
 						aria-current={item.active ? 'page' : undefined}
 					>
@@ -66,10 +55,10 @@
 				{/each}
 			</nav>
 			<div class="ml-auto flex items-center gap-3">
-				<span class="hidden text-sm text-zinc-500 sm:inline">{me.email}</span>
+				<span class="hidden text-sm text-fg-muted sm:inline">{me.email}</span>
 				<form {...logout}>
 					<button
-						class="grid size-8 place-items-center rounded-md text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900"
+						class="grid size-8 place-items-center rounded-md text-fg-muted hover:bg-fill hover:text-fg"
 						aria-label="Sign out"
 						title="Sign out"
 					>

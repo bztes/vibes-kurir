@@ -65,13 +65,13 @@
 					<tr class={t.tr()}>
 						<td class={t.td()}>
 							<div class="flex items-center gap-2">
-								<span class="font-medium text-zinc-900">{m.email}</span>
+								<span class="font-medium text-fg">{m.email}</span>
 								<Badge tone={m.role === 'owner' ? 'info' : 'neutral'}>
 									{m.role === 'owner' ? 'Owner' : 'Manager'}
 								</Badge>
 								{#if m.id === me.id}<Badge>You</Badge>{/if}
 							</div>
-							{#if m.name}<div class="text-xs text-zinc-500">{m.name}</div>{/if}
+							{#if m.name}<div class="text-xs text-fg-muted">{m.name}</div>{/if}
 						</td>
 						<td class={t.td({ class: 'w-px' })}>
 							{#if !isLastOwner && (domain.canManagePeople || m.id === me.id)}

@@ -35,7 +35,7 @@
 <div class="mb-6 flex items-center justify-between gap-4">
 	<div>
 		<h1 class="text-2xl font-semibold tracking-tight">Accounts</h1>
-		<p class="mt-1 text-sm text-zinc-500">People who can sign in here and manage their domains.</p>
+		<p class="mt-1 text-sm text-fg-muted">People who can sign in here and manage their domains.</p>
 	</div>
 	<Button onclick={() => (adding = true)}><PlusIcon /> Add account</Button>
 </div>
@@ -55,12 +55,12 @@
 					<tr class={t.tr()}>
 						<td class={t.td()}>
 							<div class="flex items-center gap-2">
-								<span class="font-medium text-zinc-900">{a.email}</span>
+								<span class="font-medium text-fg">{a.email}</span>
 								{#if a.role === 'admin'}<Badge tone="info">Admin</Badge>{/if}
 								{#if a.mfa}<Badge tone="ok">2FA</Badge>{/if}
 								{#if a.id === me.id}<Badge>You</Badge>{/if}
 							</div>
-							{#if a.name}<div class="text-xs text-zinc-500">{a.name}</div>{/if}
+							{#if a.name}<div class="text-xs text-fg-muted">{a.name}</div>{/if}
 						</td>
 						<td class={t.td()}>{a.domains}</td>
 						<td class={t.td()}>
