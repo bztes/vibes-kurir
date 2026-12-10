@@ -9,11 +9,11 @@ Requirements: Docker with compose, a reverse proxy that gets TLS certificates (e
 | Service       | Ports        | Domain              | Certificate                        |
 | ------------- | ------------ | ------------------- | ---------------------------------- |
 | postfix       | 25, 465, 587 | `mail.example.com`  | `mail.example.com`, from the proxy |
-| dovecot       | 993          | `mail.example.com`  | `mail.example.com`, from the proxy |
+| dovecot       | 993, 4190    | `mail.example.com`  | `mail.example.com`, from the proxy |
 | app           | 3000         | `admin.example.com` | none, the proxy terminates TLS     |
 | reverse proxy | 80, 443      | both                | obtains both                       |
 
-Each port can be changed in `.env` (`POSTFIX_SMTP_PORT`, `DOVECOT_IMAPS_PORT`, `APP_PORT`, …).
+Each port can be changed in `.env` (`POSTFIX_SMTP_PORT`, `DOVECOT_IMAPS_PORT`, `DOVECOT_MANAGESIEVE_PORT`, `APP_PORT`, …).
 
 1. **DNS for the server** (once):
    - `A` record `mail.example.com` → server IP (and `AAAA` if you use IPv6)
@@ -51,6 +51,7 @@ Variables can be changed in `.env` (see [.env.example](.env.example)), then `doc
 - rspamd uses its own DNS resolver (unbound), because blocklists like Spamhaus refuse shared resolvers.
 - Junk and Trash emptied after 30 days (`DOVECOT_AUTO_DELETE_DAYS`, 0 = never).
 - Full-text search index (English and German). New mail is indexed on delivery; existing mail on its first search, or all at once with `docker compose exec dovecot doveadm index -A -q '*'`.
+- Mail filters (Sieve): users manage their own rules from a mail app with ManageSieve (port 4190, STARTTLS), e.g. Thunderbird with the Sieve add-on or Roundcube. They run on delivery, after the spam check.
 - Mailbox limit 5 GB (`APP_DEFAULT_MAILBOX_GB`), changeable per mailbox.
 - DKIM: 2048-bit key per domain. A domain only goes live once its DKIM record is found in DNS; that's also the proof of ownership.
 

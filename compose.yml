@@ -64,6 +64,7 @@ services:
       - ${DOVECOT_MAIL_VOLUME:-mail}:/srv/vmail
     ports:
       - ${DOVECOT_IMAPS_PORT:-993}:993
+      - ${DOVECOT_MANAGESIEVE_PORT:-4190}:4190
     depends_on:
       postgres: { condition: service_healthy }
 

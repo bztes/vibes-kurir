@@ -33,6 +33,7 @@
 		{/each}
 	</div>
 	<p class="mt-3 text-xs text-zinc-500">
-		Port 587 with STARTTLS works too, if your app doesn't offer SSL/TLS on 465.
+		Port 587 with STARTTLS works too, if your app doesn't offer SSL/TLS on 465. Mail filters
+		(Sieve): <span class="font-mono">{mailHostname}</span>, port 4190, STARTTLS.
 	</p>
 </Card>
