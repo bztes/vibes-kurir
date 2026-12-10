@@ -1,5 +1,17 @@
 # @bztes/vibes-mailcore
 
+## 0.5.0
+
+### Minor Changes
+
+- [`536688e`](https://github.com/bztes/vibes-kurir/commit/536688e16d8f456c2079bc5b569675f345d4de38) Thanks [@bztes](https://github.com/bztes)! - Full-text search in dovecot.
+
+- [`f68cd9d`](https://github.com/bztes/vibes-kurir/commit/f68cd9d2cd0f061e78a11ad19938dec86aeaf517) Thanks [@bztes](https://github.com/bztes)! - Mail filters: users manage their own Sieve rules over ManageSieve (port 4190).
+
+### Patch Changes
+
+- [`38a9f83`](https://github.com/bztes/vibes-kurir/commit/38a9f83fcf518ffc881935fffe5bdd3901a38762) Thanks [@bztes](https://github.com/bztes)! - New app icon, with an Apple touch icon and 192/512 px PNG variants.
+
 ## 0.4.0
 
 ### Minor Changes
