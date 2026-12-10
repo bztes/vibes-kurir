@@ -50,6 +50,7 @@ Variables can be changed in `.env` (see [.env.example](.env.example)), then `doc
 - Spam: score ≥ 6 goes to Junk, ≥ 15 is rejected (`RSPAMD_SPAM_REJECT_SCORE`). Greylisting off (`RSPAMD_GREYLISTING`).
 - rspamd uses its own DNS resolver (unbound), because blocklists like Spamhaus refuse shared resolvers.
 - Junk and Trash emptied after 30 days (`DOVECOT_AUTO_DELETE_DAYS`, 0 = never).
+- Full-text search index (English and German). New mail is indexed on delivery; existing mail on its first search, or all at once with `docker compose exec dovecot doveadm index -A -q '*'`.
 - Mailbox limit 5 GB (`APP_DEFAULT_MAILBOX_GB`), changeable per mailbox.
 - DKIM: 2048-bit key per domain. A domain only goes live once its DKIM record is found in DNS; that's also the proof of ownership.
 
