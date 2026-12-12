@@ -1,40 +1,24 @@
 import * as v from 'valibot';
 import { invalid, redirect } from '@sveltejs/kit';
 import { eq, sql } from 'drizzle-orm';
-import { form, getRequestEvent, query } from '$app/server';
+import { form, query } from '$app/server';
 import { db } from '#lib/server/db/index.js';
 import { account } from '#lib/server/db/schema.js';
 import {
+	checkLogin,
 	checkUserPassword,
 	destroySession,
+	endOtherSessions,
 	recordMfaFailure,
 	requireStage,
 	requireUser,
+	safeNext,
 	startLogin,
 	upgradeSession
 } from '#lib/server/auth.js';
-import { hashPassword, verifyPassword } from '#lib/server/password.js';
+import { hashPassword } from '#lib/server/password.js';
 import { verifySecondFactor } from '#lib/server/totp.js';
 import { changePasswordSchema, email as emailSchema, password } from '#lib/schemas.js';
-
-// Simple in-memory brute-force protection: 10 failed logins per IP per 15 minutes.
-const WINDOW = 15 * 60 * 1000;
-const failures = new Map<string, { count: number; since: number }>();
-
-function tooManyAttempts(ip: string) {
-	const f = failures.get(ip);
-	if (f && Date.now() - f.since > WINDOW) failures.delete(ip);
-	return (failures.get(ip)?.count ?? 0) >= 10;
-}
-
-function recordFailure(ip: string) {
-	const f = failures.get(ip) ?? { count: 0, since: Date.now() };
-	f.count++;
-	failures.set(ip, f);
-}
-
-// A valid hash to verify against when the account doesn't exist (constant-ish timing).
-const dummyHash = hashPassword('not-a-real-password');
 
 export const getMe = query(() => requireUser());
 
@@ -76,36 +60,29 @@ export const setup = form(
 export const login = form(
 	v.object({
 		email: v.pipe(v.string(), v.trim(), v.toLowerCase(), v.nonEmpty('Enter your email')),
-		_password: v.pipe(v.string(), v.nonEmpty('Enter your password'))
+		_password: v.pipe(v.string(), v.nonEmpty('Enter your password')),
+		to: v.optional(v.string())
 	}),
-	async ({ email, _password }) => {
-		const event = getRequestEvent();
-		const ip = event.getClientAddress();
-		if (tooManyAttempts(ip)) invalid('Too many attempts. Try again in a few minutes.');
-
-		const [user] = await db.select().from(account).where(eq(account.email, email));
-		const ok = await verifyPassword(user?.passwordHash ?? (await dummyHash), _password);
-		if (!user || !ok) {
-			recordFailure(ip);
-			invalid('Wrong email or password');
-		}
-
-		failures.delete(ip);
-		redirect(303, await startLogin(user.id));
+	async (data) => {
+		const found = await checkLogin(data.email, data._password);
+		if (!found) invalid('Wrong email or password');
+		redirect(303, await startLogin(found.id, safeNext(data.to)));
 	}
 );
 
 /** Second login step: TOTP code or recovery code. */
-export const verifyLogin = form(v.object({ _code: v.string() }), async ({ _code }) => {
-	const pending = requireStage('mfa');
-	if (!(await verifySecondFactor(pending.id, _code))) {
-		await new Promise((r) => setTimeout(r, 500));
-		if (!(await recordMfaFailure())) redirect(303, '/login');
-		invalid('Wrong code');
+export const verifyLogin = form(
+	v.object({ _code: v.string(), to: v.optional(v.string()) }),
+	async (data) => {
+		const pending = requireStage('mfa');
+		if (!(await verifySecondFactor(pending.id, data._code))) {
+			if (!(await recordMfaFailure())) redirect(303, '/login');
+			invalid('Wrong code');
+		}
+		await upgradeSession();
+		redirect(303, safeNext(data.to));
 	}
-	await upgradeSession();
-	redirect(303, '/');
-});
+);
 
 export const logout = form(async () => {
 	await destroySession();
@@ -121,5 +98,6 @@ export const changePassword = form(changePasswordSchema, async ({ _current, _pas
 		.update(account)
 		.set({ passwordHash: await hashPassword(_password) })
 		.where(eq(account.id, me.id));
+	await endOtherSessions(me.id);
 	return { saved: true };
 });

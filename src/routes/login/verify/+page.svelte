@@ -1,8 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { logout, verifyLogin } from '#lib/remote/auth.remote.js';
 	import { Alert, Button, Field, Input } from '#lib/components/ui/index.js';
 
 	let recovery = $state(false);
+	const to = $derived(page.url.searchParams.get('to') ?? '');
 </script>
 
 <svelte:head><title>Two-factor authentication · Kurir</title></svelte:head>
@@ -22,6 +24,7 @@
 	{#each verifyLogin.fields.allIssues() ?? [] as issue (issue.message)}
 		<Alert tone="error">{issue.message}</Alert>
 	{/each}
+	<input {...verifyLogin.fields.to.as('hidden', to)} />
 	{#key recovery}
 		<Field label={recovery ? 'Recovery code' : 'Code'}>
 			<Input

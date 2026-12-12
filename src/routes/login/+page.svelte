@@ -1,9 +1,11 @@
 <script lang="ts">
+	import { page } from '$app/state';
 	import { login, needsSetup, setup } from '#lib/remote/auth.remote.js';
 	import { Alert, Button, Field, Input } from '#lib/components/ui/index.js';
 
 	const signUp = $derived(await needsSetup());
 	const form = $derived(signUp ? setup : login);
+	const to = $derived(page.url.searchParams.get('to') ?? '');
 </script>
 
 <svelte:head><title>{signUp ? 'Set up' : 'Sign in'} · Kurir</title></svelte:head>
@@ -19,6 +21,7 @@
 	{#each form.fields.allIssues()?.filter((i) => !i.path.length) ?? [] as issue (issue.message)}
 		<Alert tone="error">{issue.message}</Alert>
 	{/each}
+	{#if !signUp}<input {...login.fields.to.as('hidden', to)} />{/if}
 	{#if signUp}
 		<Field label="Name" issues={setup.fields.name.issues()}>
 			<Input {...setup.fields.name.as('text')} autocomplete="name" />
