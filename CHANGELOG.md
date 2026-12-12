@@ -1,5 +1,19 @@
 # @bztes/vibes-mailcore
 
+## 0.6.0
+
+### Minor Changes
+
+- [`88644f9`](https://github.com/bztes/vibes-kurir/commit/88644f95739f22b0f897882ae498b18dfd3593f3) Thanks [@bztes](https://github.com/bztes)! - Safer sign-in that returns you to the page you opened, and sessions no longer end after 30 days of use
+
+- [`f4464b5`](https://github.com/bztes/vibes-kurir/commit/f4464b58444e043f693b987b7374bbc93aa43126) Thanks [@bztes](https://github.com/bztes)! - Sign in with a passkey
+
+### Patch Changes
+
+- [`37f8abe`](https://github.com/bztes/vibes-kurir/commit/37f8abea4c0f4c791974ae5935a6a80faf1b756a) Thanks [@bztes](https://github.com/bztes)! - Dark mode and app icon in the header.
+
+- [`c113253`](https://github.com/bztes/vibes-kurir/commit/c1132537f3ce737dccbbce7fd931ebd4c322840d) Thanks [@bztes](https://github.com/bztes)! - New vibes logo.
+
 ## 0.5.0
 
 ### Minor Changes
