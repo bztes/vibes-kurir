@@ -1,7 +1,8 @@
 <script lang="ts">
 	import { resolve } from '$app/paths';
 	import { page } from '$app/state';
-	import icon from '#lib/assets/icon.svg';
+	import logo from '#lib/assets/logo.svg';
+	import logoDark from '#lib/assets/logo-dark.svg';
 	import LogOutIcon from '@lucide/svelte/icons/log-out';
 	import { getMe, logout } from '#lib/remote/auth.remote.js';
 	import type { LayoutProps } from './$types';
@@ -36,9 +37,11 @@
 <div class="min-h-dvh">
 	<header class="border-b border-line bg-surface">
 		<div class="mx-auto flex h-14 max-w-5xl items-center gap-6 px-4 sm:px-6">
-			<a href={resolve('/(app)')} class="flex items-center gap-2 text-xl font-bold tracking-tight">
-				<img src={icon} alt="" class="size-6.5" />
-				Kurir
+			<a href={resolve('/(app)')} class="shrink-0">
+				<picture>
+					<source srcset={logoDark} media="(prefers-color-scheme: dark)" />
+					<img src={logo} alt="Kurir" class="h-9" />
+				</picture>
 			</a>
 			<nav class="flex gap-1">
 				{#each nav as item (item.href)}
