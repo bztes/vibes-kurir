@@ -17,9 +17,10 @@ export const init: ServerInit = async () => {
 
 	await runMigrations();
 
-	const sweep = () => deleteExpiredSessions().catch((e) => console.error('Session cleanup failed:', e));
+	const sweep = () =>
+		deleteExpiredSessions().catch((e) => console.error('Session cleanup failed:', e));
 	await sweep();
-	setInterval(sweep, 60 * 60 * 1000).unref();
+	setInterval(() => void sweep(), 60 * 60 * 1000).unref();
 
 	try {
 		const n = await syncDkimKeys();

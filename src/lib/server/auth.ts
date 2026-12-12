@@ -101,11 +101,11 @@ async function createSession(accountId: string, stage: SessionStage) {
 
 /**
  * Every login method ends here once the user is identified: either a full
- * session, or a pending one when a second factor is still needed.
- * Returns where to go next.
+ * session, or a pending one when a second factor is still needed. A passkey
+ * already proves both factors (`strong`). Returns where to go next.
  */
-export async function startLogin(accountId: string, next = '/') {
-	const stage: SessionStage = (await hasTotp(accountId)) ? 'mfa' : 'full';
+export async function startLogin(accountId: string, next = '/', strong = false) {
+	const stage: SessionStage = !strong && (await hasTotp(accountId)) ? 'mfa' : 'full';
 	await createSession(accountId, stage);
 	const route = STAGES[stage].route;
 	return route ? withNext(route, next) : next;

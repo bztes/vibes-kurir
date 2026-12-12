@@ -54,11 +54,27 @@ export const session = pgTable(
 export type TotpData = { secret: string; lastStep: number };
 /** sha256 of a one-time recovery code */
 export type RecoveryData = { hash: string };
+/** A WebAuthn credential; ids and key are base64url. */
+export type PasskeyData = {
+	credentialId: string;
+	publicKey: string;
+	/** signature counter, 0 for most synced passkeys */
+	counter: number;
+	transports?: string[];
+	/** synced to other devices (password manager, iCloud Keychain, …) */
+	backedUp: boolean;
+	name: string;
+};
 
 /** totp_pending = setup started but not confirmed with a code yet */
-export const credentialType = pgEnum('credential_type', ['totp', 'totp_pending', 'recovery']);
+export const credentialType = pgEnum('credential_type', [
+	'totp',
+	'totp_pending',
+	'recovery',
+	'passkey'
+]);
 
-/** Login credentials besides the password (TOTP, recovery codes, later passkeys). */
+/** Login credentials besides the password (TOTP, recovery codes, passkeys). */
 export const credential = pgTable(
 	'credential',
 	{
@@ -67,7 +83,7 @@ export const credential = pgTable(
 			.notNull()
 			.references(() => account.id, { onDelete: 'cascade' }),
 		type: credentialType('type').notNull(),
-		data: jsonb('data').$type<TotpData | RecoveryData>().notNull(),
+		data: jsonb('data').$type<TotpData | RecoveryData | PasskeyData>().notNull(),
 		createdAt: createdAt(),
 		lastUsedAt: timestamp('last_used_at', { withTimezone: true })
 	},

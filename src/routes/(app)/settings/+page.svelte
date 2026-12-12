@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { changePassword, getMe } from '#lib/remote/auth.remote.js';
 	import { Alert, Button, Card, Field, FormActions, Input } from '#lib/components/ui/index.js';
+	import PasskeysCard from './PasskeysCard.svelte';
 	import TwoFactorCard from './TwoFactorCard.svelte';
 
 	const me = $derived(await getMe());
@@ -33,5 +34,6 @@
 			</FormActions>
 		</form>
 	</Card>
+	<PasskeysCard />
 	<TwoFactorCard />
 </div>
