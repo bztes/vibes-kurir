@@ -1,5 +1,11 @@
 # @bztes/vibes-mailcore
 
+## 0.7.1
+
+### Patch Changes
+
+- [`a5b6ce2`](https://github.com/bztes/vibes-kurir/commit/a5b6ce2f12883bebf821a5e198ecb23936144db9) Thanks [@bztes](https://github.com/bztes)! - Fix database upgrade failing when removing old two-factor credentials
+
 ## 0.7.0
 
 ### Minor Changes
