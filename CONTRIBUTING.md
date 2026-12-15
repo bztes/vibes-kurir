@@ -36,7 +36,7 @@ pnpm dev:docker         # everything except the app, in docker
 pnpm dev
 ```
 
-`compose.dev.yml` publishes postgres, redis and the doveadm API on localhost and skips the app container. If ports like 25 or 5432 are taken on your machine, set `POSTFIX_SMTP_PORT`, `POSTGRES_PORT` and so on in `.env`.
+`compose.dev.yml` publishes postgres, redis and the doveadm API on localhost and skips the app container. Without a mail server under Settings → Email, sign-in links and confirmation codes are printed in the `pnpm dev` output. If ports like 25 or 5432 are taken on your machine, set `POSTFIX_SMTP_PORT`, `POSTGRES_PORT` and so on in `.env`.
 
 Useful commands:
 
@@ -55,6 +55,7 @@ To run your own changes on a server instead of a release: `docker compose up -d 
 - [src/lib/server/db/schema.ts](src/lib/server/db/schema.ts): tables plus the `mail_*` views that postfix and dovecot read (the contract between app and mail daemons)
 - [src/lib/remote/](src/lib/remote/): remote functions (`query` / `form`) used by the pages
 - [src/lib/components/ui/](src/lib/components/ui/): UI components, styles in [variants.ts](src/lib/components/ui/variants.ts) (tailwind-variants)
+- [src/lib/server/auth.ts](src/lib/server/auth.ts): sessions; sign-in by [passkey](src/lib/server/passkey.ts) or [emailed link](src/lib/server/login-link.ts), "confirm it's you" by passkey or [emailed code](src/lib/server/confirm-code.ts)
 - [src/lib/server/dkim.ts](src/lib/server/dkim.ts): key generation and syncing keys to redis for rspamd
 - [src/lib/server/dns.ts](src/lib/server/dns.ts): the DNS check shown on each domain
 - [docker/](docker/): one folder per service with its Dockerfile and config (in dev, the config is mounted from `./docker` directly, so edits only need a restart)

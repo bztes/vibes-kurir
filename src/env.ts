@@ -1,5 +1,5 @@
 import { defineEnvVars } from '@sveltejs/kit/env';
-import { building } from '$app/env';
+import { building, dev } from '$app/env';
 import * as v from 'valibot';
 
 const required = building ? v.optional(v.string()) : v.pipe(v.string(), v.nonEmpty());
@@ -17,6 +17,22 @@ export const variables = defineEnvVars({
 		description:
 			'Public hostname of the mail server, e.g. mail.example.com. MX records point here.',
 		schema: required
+	},
+	ORIGIN: {
+		description:
+			'Public URL of the admin UI, e.g. https://admin.example.com. Sign-in links and passkeys use it. Set from APP_ORIGIN in compose.yml.',
+		// never taken from the Host header: sign-in links must not point elsewhere. Optional for `pnpm dev`.
+		schema: (value) => {
+			const origin = value?.trim() || undefined;
+			if (!origin) {
+				if (building || dev) return undefined;
+				throw new Error(
+					'ORIGIN is required: the URL of the admin UI, e.g. https://admin.example.com'
+				);
+			}
+			if (!URL.canParse(origin)) throw new Error(`ORIGIN must be a URL, got '${origin}'`);
+			return new URL(origin).origin;
+		}
 	},
 	APP_DEFAULT_MAILBOX_GB: {
 		description: 'Size limit (GB) pre-filled when creating a mailbox. Default 5.',

@@ -3,7 +3,6 @@ import {
 	bigint,
 	boolean,
 	index,
-	integer,
 	jsonb,
 	pgEnum,
 	pgTable,
@@ -25,14 +24,12 @@ export const role = pgEnum('role', ['admin', 'user']);
 
 export const account = pgTable('account', {
 	id: uuid('id').primaryKey().defaultRandom(),
+	/** where sign-in links and confirmation codes go */
 	email: text('email').notNull().unique(),
 	name: text('name').notNull().default(''),
-	passwordHash: text('password_hash').notNull(),
 	role: role('role').notNull().default('user'),
 	createdAt: createdAt()
 });
-
-export const sessionStage = pgEnum('session_stage', ['full', 'mfa']);
 
 export const session = pgTable(
 	'session',
@@ -43,17 +40,28 @@ export const session = pgTable(
 			.notNull()
 			.references(() => account.id, { onDelete: 'cascade' }),
 		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
-		/** 'mfa' = password ok, second factor still missing */
-		stage: sessionStage('stage').notNull().default('full'),
-		/** wrong second-factor codes entered in this (pending) session */
-		mfaFailures: integer('mfa_failures').notNull().default(0)
+		/** last sign-in or "confirm it's you" (null for sessions from older versions) */
+		verifiedAt: timestamp('verified_at', { withTimezone: true })
 	},
 	(t) => [index('session_account_idx').on(t.accountId)]
 );
 
-export type TotpData = { secret: string; lastStep: number };
-/** sha256 of a one-time recovery code */
-export type RecoveryData = { hash: string };
+/** A sign-in link that was sent out. Works once. */
+export const loginToken = pgTable(
+	'login_token',
+	{
+		/** sha256 of the token in the link */
+		id: text('id').primaryKey(),
+		accountId: uuid('account_id')
+			.notNull()
+			.references(() => account.id, { onDelete: 'cascade' }),
+		/** where to go after signing in */
+		next: text('next').notNull().default('/'),
+		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull()
+	},
+	(t) => [index('login_token_account_idx').on(t.accountId)]
+);
+
 /** A WebAuthn credential; ids and key are base64url. */
 export type PasskeyData = {
 	credentialId: string;
@@ -66,15 +74,9 @@ export type PasskeyData = {
 	name: string;
 };
 
-/** totp_pending = setup started but not confirmed with a code yet */
-export const credentialType = pgEnum('credential_type', [
-	'totp',
-	'totp_pending',
-	'recovery',
-	'passkey'
-]);
+export const credentialType = pgEnum('credential_type', ['passkey']);
 
-/** Login credentials besides the password (TOTP, recovery codes, passkeys). */
+/** Login credentials (passkeys). */
 export const credential = pgTable(
 	'credential',
 	{
@@ -83,12 +85,18 @@ export const credential = pgTable(
 			.notNull()
 			.references(() => account.id, { onDelete: 'cascade' }),
 		type: credentialType('type').notNull(),
-		data: jsonb('data').$type<TotpData | RecoveryData | PasskeyData>().notNull(),
+		data: jsonb('data').$type<PasskeyData>().notNull(),
 		createdAt: createdAt(),
 		lastUsedAt: timestamp('last_used_at', { withTimezone: true })
 	},
 	(t) => [index('credential_account_type_idx').on(t.accountId, t.type)]
 );
+
+/** App settings set in the UI, one JSON value per key (e.g. `smtp`). */
+export const setting = pgTable('setting', {
+	key: text('key').primaryKey(),
+	value: jsonb('value').notNull()
+});
 
 // ---------------------------------------------------------------------------
 // Mail data

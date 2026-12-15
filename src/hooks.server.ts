@@ -4,13 +4,12 @@ import { building } from '$app/env';
 import { runMigrations } from '#lib/server/db/index.js';
 import {
 	SESSION_COOKIE,
-	STAGE_PATHS,
 	deleteExpiredSessions,
-	stageRoute,
 	validateSession,
 	withNext
 } from '#lib/server/auth.js';
 import { syncDkimKeys } from '#lib/server/dkim.js';
+import { deleteExpiredLoginLinks } from '#lib/server/login-link.js';
 
 export const init: ServerInit = async () => {
 	if (building) return;
@@ -18,7 +17,9 @@ export const init: ServerInit = async () => {
 	await runMigrations();
 
 	const sweep = () =>
-		deleteExpiredSessions().catch((e) => console.error('Session cleanup failed:', e));
+		Promise.all([deleteExpiredSessions(), deleteExpiredLoginLinks()]).catch((e) =>
+			console.error('Session cleanup failed:', e)
+		);
 	await sweep();
 	setInterval(() => void sweep(), 60 * 60 * 1000).unref();
 
@@ -30,26 +31,23 @@ export const init: ServerInit = async () => {
 	}
 };
 
+/** Pages anyone may open, signed in or not (the button of a sign-in link). */
+const PUBLIC = ['/login/link'];
+
 export const handle: Handle = async ({ event, resolve }) => {
-	const current = await validateSession(event.cookies.get(SESSION_COOKIE));
-	event.locals.session = current;
-	event.locals.user = current?.stage === 'full' ? current.user : null;
+	event.locals.user = await validateSession(event.cookies.get(SESSION_COOKIE));
 
 	// remote functions check the login themselves; this routes page loads
 	const path = event.url.pathname;
-	if (!event.isRemoteRequest && !path.startsWith('/_app') && path !== '/health') {
-		const pendingRoute = stageRoute(current?.stage);
-		if (pendingRoute) {
-			// unfinished login: only its own page
-			if (path !== pendingRoute) redirect(303, pendingRoute);
-		} else if (STAGE_PATHS.includes(path)) {
-			redirect(303, event.locals.user ? '/' : '/login');
-		} else if (
-			!event.locals.user &&
-			path !== '/login' &&
-			!event.isDataRequest &&
-			isPageLoad(event.request)
-		) {
+	if (
+		!event.isRemoteRequest &&
+		!path.startsWith('/_app') &&
+		path !== '/health' &&
+		!PUBLIC.includes(path)
+	) {
+		if (event.locals.user) {
+			if (path === '/login') redirect(303, '/');
+		} else if (path !== '/login' && !event.isDataRequest && isPageLoad(event.request)) {
 			// come back here after signing in
 			redirect(303, withNext('/login', path + event.url.search));
 		}

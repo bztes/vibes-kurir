@@ -1,11 +1,12 @@
 <script lang="ts">
 	import PlusIcon from '@lucide/svelte/icons/plus';
+	import FingerprintIcon from '@lucide/svelte/icons/fingerprint';
 	import ShieldOffIcon from '@lucide/svelte/icons/shield-off';
 	import {
 		createAccount,
 		deleteAccount,
 		listAccounts,
-		resetAccountMfa
+		resetAccountPasskeys
 	} from '#lib/remote/accounts.remote.js';
 	import { getMe } from '#lib/remote/auth.remote.js';
 	import {
@@ -20,14 +21,14 @@
 		Input,
 		table
 	} from '#lib/components/ui/index.js';
-	import ResetPassword from './ResetPassword.svelte';
+	import EditEmail from './EditEmail.svelte';
 
 	const me = $derived(await getMe());
 	const accounts = $derived(await listAccounts());
 
 	let adding = $state(false);
 	const t = table();
-	const { email, name, _password, admin } = createAccount.fields;
+	const { email, name, admin } = createAccount.fields;
 </script>
 
 <svelte:head><title>Accounts · Kurir</title></svelte:head>
@@ -57,7 +58,12 @@
 							<div class="flex items-center gap-2">
 								<span class="font-medium text-fg">{a.email}</span>
 								{#if a.role === 'admin'}<Badge tone="info">Admin</Badge>{/if}
-								{#if a.mfa}<Badge tone="ok">2FA</Badge>{/if}
+								{#if a.passkeys}
+									<Badge tone="ok">
+										<FingerprintIcon />{a.passkeys}
+										{a.passkeys === 1 ? 'passkey' : 'passkeys'}
+									</Badge>
+								{/if}
 								{#if a.id === me.id}<Badge>You</Badge>{/if}
 							</div>
 							{#if a.name}<div class="text-xs text-fg-muted">{a.name}</div>{/if}
@@ -65,15 +71,15 @@
 						<td class={t.td()}>{a.domains}</td>
 						<td class={t.td()}>
 							<div class="flex justify-end gap-1">
-								<ResetPassword account={a} />
-								{#if a.mfa}
+								<EditEmail account={a} />
+								{#if a.passkeys}
 									<ConfirmDelete
-										form={resetAccountMfa.for(a.id)}
+										form={resetAccountPasskeys.for(a.id)}
 										id={a.id}
 										icon={ShieldOffIcon}
-										title="Turn off two-factor auth for {a.email}?"
-										message="Their authenticator app and recovery codes stop working and they are signed out."
-										confirmLabel="Turn off"
+										title="Remove all passkeys of {a.email}?"
+										message="They are signed out and can sign in again with an email link."
+										confirmLabel="Remove"
 									/>
 								{/if}
 								{#if a.id !== me.id}
@@ -96,7 +102,7 @@
 <Dialog
 	bind:open={adding}
 	title="Add account"
-	description="They can sign in and add their own domains."
+	description="They sign in with a link sent to their email and can add their own domains."
 >
 	<form
 		{...createAccount.enhance(async (f) => {
@@ -112,9 +118,6 @@
 		</Field>
 		<Field label="Name" issues={name.issues()}>
 			<Input {...name.as('text')} autocomplete="off" />
-		</Field>
-		<Field label="Password" issues={_password.issues()} hint="At least 10 characters">
-			<Input {..._password.as('password')} autocomplete="new-password" required />
 		</Field>
 		<Checkbox
 			{...admin.as('checkbox')}

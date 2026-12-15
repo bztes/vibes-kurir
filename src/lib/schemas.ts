@@ -88,22 +88,15 @@ export const updateAliasSchema = v.object({
 export const createAccountSchema = v.object({
 	email,
 	name: v.optional(text(), ''),
-	_password: password,
 	admin: v.optional(v.boolean(), false)
-});
-
-export const changePasswordSchema = v.object({
-	_current: v.string(),
-	_password: password
 });
 
 export const GB = 1024 ** 3;
 
 export const addManagerSchema = v.object({
 	domainId: v.pipe(v.string(), v.uuid()),
+	/** an account is created when none has this email yet */
 	email,
-	/** only used when no account with this email exists yet; empty = must already exist */
-	_password: v.optional(v.union([v.literal(''), password]), ''),
 	/** owners can also add/remove people and delete the domain */
 	role: v.optional(v.picklist(['manager', 'owner']), 'manager')
 });

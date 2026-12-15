@@ -1,4 +1,4 @@
-import { hash, verify, type Algorithm } from '@node-rs/argon2';
+import { hash, type Algorithm } from '@node-rs/argon2';
 
 // OWASP recommended argon2id baseline. Dovecot verifies the same PHC string.
 const options = {
@@ -7,15 +7,6 @@ const options = {
 	timeCost: 2,
 	parallelism: 1
 };
-
-/** Hash for UI accounts (plain PHC string). */
-export function hashPassword(password: string) {
-	return hash(password, options);
-}
-
-export function verifyPassword(phc: string, password: string) {
-	return verify(phc, password).catch(() => false);
-}
 
 const DOVECOT_PREFIX = '{ARGON2ID}';
 

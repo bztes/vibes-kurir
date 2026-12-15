@@ -22,6 +22,13 @@
       "when": 1797078549604,
       "tag": "0002_passkeys",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797336336868,
+      "tag": "0003_passwordless",
+      "breakpoints": true
     }
   ]
 }

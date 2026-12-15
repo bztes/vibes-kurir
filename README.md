@@ -22,6 +22,8 @@ Each port can be changed in `.env` (`POSTFIX_SMTP_PORT`, `DOVECOT_IMAPS_PORT`, `
 2. **Reverse proxy**: proxy `https://admin.example.com` to the app port (pass `X-Forwarded-For`) and get a TLS certificate for `mail.example.com`, which postfix and dovecot use.
 3. **Config**: `cp .env.example .env` and fill it in. Point `CERT_DIR` to the folder holding `mail.example.com.crt` and `.key` (for Caddy in Docker, inside its data volume).
 
+4. **First sign-in**: open `https://admin.example.com` and create the admin account. There are no passwords: sign in with a passkey (add one under Settings) or a sign-in link sent by email. Until a mail server is set under Settings → Email, links go to the log: `docker compose logs app`. To send through this server, create a mailbox such as `noreply@example.com` and enter host `postfix`, port 587, its address and password.
+
 **Backups** (not included):
 
 - volume `kurir_postgres`: database
@@ -53,6 +55,7 @@ Variables can be changed in `.env` (see [.env.example](.env.example)), then `doc
 - Full-text search index (English and German). New mail is indexed on delivery; existing mail on its first search, or all at once with `docker compose exec dovecot doveadm index -A -q '*'`.
 - Mail filters (Sieve): users manage their own rules from a mail app with ManageSieve (port 4190, STARTTLS), e.g. Thunderbird with the Sieve add-on or Roundcube. They run on delivery, after the spam check.
 - Mailbox limit 5 GB (`APP_DEFAULT_MAILBOX_GB`), changeable per mailbox.
+- Sign-in: passkeys or emailed sign-in links (valid 15 minutes, work once). Changing your email or passkeys asks you to confirm it's you (passkey or emailed code) unless you signed in within the last 10 minutes.
 - DKIM: 2048-bit key per domain. A domain only goes live once its DKIM record is found in DNS; that's also the proof of ownership.
 
 ## Known limitations

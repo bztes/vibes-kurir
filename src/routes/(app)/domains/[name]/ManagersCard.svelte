@@ -22,7 +22,7 @@
 	const me = $derived(await getMe());
 	let adding = $state(false);
 	const t = table();
-	const { email, _password, role } = addManager.fields;
+	const { email, role } = addManager.fields;
 	const result = $derived(addManager.result);
 	const owners = $derived(domain.managers.filter((m) => m.role === 'owner').length);
 
@@ -49,7 +49,7 @@
 		<div class="px-5 pt-4">
 			<Alert tone="success">
 				{#if result.created}
-					Account {result.added} created. Share the password with them so they can sign in.
+					Account {result.added} created. They sign in with a link sent to that address.
 				{:else}
 					{result.added} now has access to this domain.
 				{/if}
@@ -108,13 +108,6 @@
 			<input {...addManager.fields.domainId.as('hidden', domain.id)} />
 			<Field label="Email" issues={email.issues()} hint="Used to sign in. Can be any address.">
 				<Input {...email.as('email')} autocomplete="off" required />
-			</Field>
-			<Field
-				label="Password"
-				issues={_password.issues()}
-				hint="Only for a new account. Leave empty if they already have one."
-			>
-				<Input {..._password.as('password')} autocomplete="new-password" />
 			</Field>
 			<Field label="Role" issues={role.issues()}>
 				<select {...role.as('select')} class={input()}>

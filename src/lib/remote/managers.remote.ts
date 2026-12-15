@@ -6,46 +6,36 @@ import { db } from '#lib/server/db/index.js';
 import { account, domain, domainManager } from '#lib/server/db/schema.js';
 import { requireUser } from '#lib/server/auth.js';
 import { domainForOwner, domainForUser, managedBy } from '#lib/server/access.js';
-import { hashPassword } from '#lib/server/password.js';
 import { addManagerSchema } from '#lib/schemas.js';
 
 /**
  * Owners add people to their domain, as manager or owner. If no account has this email yet,
- * one is created with the given password (a regular account: it only sees its domains).
+ * one is created (a regular account: it only sees its domains). They sign in with a link.
  */
-export const addManager = form(
-	addManagerSchema,
-	async ({ domainId, email, _password, role }, issue) => {
-		const user = requireUser();
-		const d = await domainForOwner(user, { id: domainId });
+export const addManager = form(addManagerSchema, async ({ domainId, email, role }, issue) => {
+	const user = requireUser();
+	const d = await domainForOwner(user, { id: domainId });
 
-		let [target] = await db
-			.select({ id: account.id })
-			.from(account)
-			.where(eq(account.email, email));
-		const created = !target;
+	let [target] = await db.select({ id: account.id }).from(account).where(eq(account.email, email));
+	const created = !target;
 
-		if (target) {
-			const [claim] = await db
-				.select({ id: domain.id })
-				.from(domain)
-				.where(and(eq(domain.name, d.name), managedBy(target.id)));
-			if (claim?.id === d.id) invalid(issue.email('This account already manages the domain'));
-			if (claim) invalid(issue.email('This account has its own unverified claim of this domain'));
-		} else {
-			if (!_password) {
-				invalid(issue._password('No account with this email yet. Set a password to create one.'));
-			}
-			[target] = await db
-				.insert(account)
-				.values({ email, role: 'user', passwordHash: await hashPassword(_password) })
-				.returning({ id: account.id });
-		}
-
-		await db.insert(domainManager).values({ domainId: d.id, accountId: target.id, role });
-		return { added: email, created };
+	if (target) {
+		const [claim] = await db
+			.select({ id: domain.id })
+			.from(domain)
+			.where(and(eq(domain.name, d.name), managedBy(target.id)));
+		if (claim?.id === d.id) invalid(issue.email('This account already manages the domain'));
+		if (claim) invalid(issue.email('This account has its own unverified claim of this domain'));
+	} else {
+		[target] = await db
+			.insert(account)
+			.values({ email, role: 'user' })
+			.returning({ id: account.id });
 	}
-);
+
+	await db.insert(domainManager).values({ domainId: d.id, accountId: target.id, role });
+	return { added: email, created };
+});
 
 export const removeManager = form(
 	/** `id` is the account to remove */

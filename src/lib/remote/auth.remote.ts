@@ -1,24 +1,24 @@
 import * as v from 'valibot';
-import { invalid, redirect } from '@sveltejs/kit';
-import { eq, sql } from 'drizzle-orm';
-import { form, query } from '$app/server';
+import { error, invalid, redirect } from '@sveltejs/kit';
+import { sql } from 'drizzle-orm';
+import { command, form, query } from '$app/server';
 import { db } from '#lib/server/db/index.js';
 import { account } from '#lib/server/db/schema.js';
 import {
-	checkLogin,
-	checkUserPassword,
+	currentSessionId,
 	destroySession,
-	endOtherSessions,
-	recordMfaFailure,
-	requireStage,
+	emailFree,
+	isRecentlyVerified,
+	markVerified,
 	requireUser,
+	requireUserOr401,
 	safeNext,
-	startLogin,
-	upgradeSession
+	startLogin
 } from '#lib/server/auth.js';
-import { hashPassword } from '#lib/server/password.js';
-import { verifySecondFactor } from '#lib/server/totp.js';
-import { changePasswordSchema, email as emailSchema, password } from '#lib/schemas.js';
+import { redeemLoginLink, sendLoginLink, setAccountEmail } from '#lib/server/login-link.js';
+import { checkConfirmCode, mailConfirmCode } from '#lib/server/confirm-code.js';
+import { penalty } from '#lib/server/throttle.js';
+import { email as emailSchema } from '#lib/schemas.js';
 
 export const getMe = query(() => requireUser());
 
@@ -34,11 +34,9 @@ export const needsSetup = query(async () => !(await hasAccounts()));
 export const setup = form(
 	v.object({
 		email: emailSchema,
-		name: v.optional(v.pipe(v.string(), v.trim()), ''),
-		_password: password
+		name: v.optional(v.pipe(v.string(), v.trim()), '')
 	}),
-	async ({ email, name, _password }) => {
-		const passwordHash = await hashPassword(_password);
+	async ({ email, name }) => {
 		const id = await db.transaction(async (tx) => {
 			// Serialize concurrent sign-ups so only the first one wins.
 			await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('setup'))`);
@@ -46,58 +44,70 @@ export const setup = form(
 			if (existing) return null;
 			const [row] = await tx
 				.insert(account)
-				.values({ email, name, role: 'admin', passwordHash })
+				.values({ email, name, role: 'admin' })
 				.returning({ id: account.id });
 			return row.id;
 		});
 		if (!id) invalid('Sign-up is closed. Sign in instead.');
 
 		console.log(`Created admin account ${email}`);
-		redirect(303, await startLogin(id));
+		await startLogin(id);
+		// straight to the settings to add a passkey
+		redirect(303, '/settings');
 	}
 );
 
-export const login = form(
-	v.object({
-		email: v.pipe(v.string(), v.trim(), v.toLowerCase(), v.nonEmpty('Enter your email')),
-		_password: v.pipe(v.string(), v.nonEmpty('Enter your password')),
-		to: v.optional(v.string())
-	}),
+/** Sends a sign-in link to an email address. */
+export const requestLoginLink = form(
+	v.object({ email: emailSchema, to: v.optional(v.string()) }),
 	async (data) => {
-		const found = await checkLogin(data.email, data._password);
-		if (!found) invalid('Wrong email or password');
-		redirect(303, await startLogin(found.id, safeNext(data.to)));
+		const { wait, via } = await sendLoginLink(data.email, safeNext(data.to));
+		if (wait > 0) invalid(`Too many sign-in links. Try again in ${wait} min.`);
+		return { via };
 	}
 );
 
-/** Second login step: TOTP code or recovery code. */
-export const verifyLogin = form(
-	v.object({ _code: v.string(), to: v.optional(v.string()) }),
-	async (data) => {
-		const pending = requireStage('mfa');
-		if (!(await verifySecondFactor(pending.id, data._code))) {
-			if (!(await recordMfaFailure())) redirect(303, '/login');
-			invalid('Wrong code');
-		}
-		await upgradeSession();
-		redirect(303, safeNext(data.to));
+/** Second step of a sign-in link: the button on /login/link (mail scanners only GET it). */
+export const useLoginLink = form(v.object({ token: v.string() }), async ({ token }) => {
+	const found = await redeemLoginLink(token);
+	if (!found) {
+		await penalty();
+		invalid('This link is used up or expired. Ask for a new one.');
 	}
-);
+	await startLogin(found.accountId);
+	redirect(303, safeNext(found.next));
+});
 
 export const logout = form(async () => {
 	await destroySession();
 	redirect(303, '/login');
 });
 
-export const changePassword = form(changePasswordSchema, async ({ _current, _password }, issue) => {
+/** "Confirm it's you" by email: sends a 6-digit code. */
+export const sendConfirmCode = command(async () => {
+	const { wait, via } = await mailConfirmCode(requireUserOr401());
+	if (wait > 0) error(429, `Too many codes. Try again in ${wait} min.`);
+	return { via };
+});
+
+export const confirmWithCode = command(v.string(), async (code) => {
+	requireUserOr401();
+	if (!(await checkConfirmCode(code))) error(400, 'Wrong or expired code');
+	await markVerified();
+});
+
+/**
+ * Needs a recent sign-in or confirmation (code to the old address or a
+ * passkey), so a stolen session can't redirect the sign-in links.
+ */
+export const changeEmail = form(v.object({ email: emailSchema }), async (data, issue) => {
 	const me = requireUser();
-	if (!(await checkUserPassword(me.id, _current))) {
-		invalid(issue._current('Current password is wrong'));
+	if (data.email === me.email) return {};
+	if (!(await emailFree(data.email, me.id))) {
+		invalid(issue.email('Another account uses this address'));
 	}
-	await db
-		.update(account)
-		.set({ passwordHash: await hashPassword(_password) })
-		.where(eq(account.id, me.id));
-	await endOtherSessions(me.id);
+	if (!(await isRecentlyVerified())) return { confirm: true };
+	await setAccountEmail(me, data.email, currentSessionId() ?? '');
+	void getMe().refresh();
 	return { saved: true };
 });

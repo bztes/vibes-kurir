@@ -1,4 +1,5 @@
 // Browser side of passkeys: readable errors and a default name.
+import { errorMessage } from './errors';
 
 /** A message for a failed passkey ceremony, or null when the user just cancelled. */
 export function passkeyError(e: unknown): string | null {
@@ -11,7 +12,7 @@ export function passkeyError(e: unknown): string | null {
 		return 'This device already has a passkey for your account.';
 	if (err.code === 'ERROR_AUTHENTICATOR_MISSING_USER_VERIFICATION_SUPPORT')
 		return 'This device cannot check a fingerprint, face or PIN.';
-	return err.message || 'That did not work';
+	return errorMessage(e);
 }
 
 /** "Chrome on macOS" and the like, as a starting point for the passkey's name. */
