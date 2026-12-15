@@ -4,6 +4,7 @@
 	import logo from '#lib/assets/logo.svg';
 	import logoDark from '#lib/assets/logo-dark.svg';
 	import LogOutIcon from '@lucide/svelte/icons/log-out';
+	import UserIcon from '@lucide/svelte/icons/user';
 	import { getMe, logout } from '#lib/remote/auth.remote.js';
 	import type { LayoutProps } from './$types';
 
@@ -23,15 +24,19 @@
 						href: resolve('/(app)/accounts'),
 						label: 'Accounts',
 						active: page.url.pathname.startsWith('/accounts')
+					},
+					{
+						href: resolve('/(app)/settings'),
+						label: 'Settings',
+						active: page.url.pathname.startsWith('/settings')
 					}
 				]
-			: []),
-		{
-			href: resolve('/(app)/settings'),
-			label: 'Settings',
-			active: page.url.pathname.startsWith('/settings')
-		}
+			: [])
 	]);
+
+	const onAccount = $derived(
+		page.url.pathname.startsWith('/account/') || page.url.pathname === '/account'
+	);
 </script>
 
 <div class="min-h-dvh">
@@ -58,7 +63,18 @@
 				{/each}
 			</nav>
 			<div class="ml-auto flex items-center gap-3">
-				<span class="hidden text-sm text-fg-muted sm:inline">{me.email}</span>
+				<a
+					href={resolve('/(app)/account')}
+					class={[
+						'flex h-8 items-center gap-2 rounded-md px-2 text-sm',
+						onAccount ? 'bg-fill text-fg' : 'text-fg-muted hover:bg-fill hover:text-fg'
+					]}
+					aria-current={onAccount ? 'page' : undefined}
+					title="Your account"
+				>
+					<UserIcon class="size-4" />
+					<span class="hidden sm:inline">{me.email}</span>
+				</a>
 				<form {...logout}>
 					<button
 						class="grid size-8 place-items-center rounded-md text-fg-muted hover:bg-fill hover:text-fg"

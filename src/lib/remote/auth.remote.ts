@@ -52,8 +52,8 @@ export const setup = form(
 
 		console.log(`Created admin account ${email}`);
 		await startLogin(id);
-		// straight to the settings to add a passkey
-		redirect(303, '/settings');
+		// straight to the account page to add a passkey
+		redirect(303, '/account');
 	}
 );
 
