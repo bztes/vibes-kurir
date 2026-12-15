@@ -1,5 +1,19 @@
 # @bztes/vibes-mailcore
 
+## 0.7.0
+
+### Minor Changes
+
+- [`5f3e642`](https://github.com/bztes/vibes-kurir/commit/5f3e642878f1c36cab5813b2516c95f0365132de) Thanks [@bztes](https://github.com/bztes)! - Sign in with passkeys or an emailed sign-in link; passwords and two-factor codes are gone
+
+- [`5f3e642`](https://github.com/bztes/vibes-kurir/commit/5f3e642878f1c36cab5813b2516c95f0365132de) Thanks [@bztes](https://github.com/bztes)! - Set the mail server for sign-in emails under Settings → Email
+
+### Patch Changes
+
+- [`34133c2`](https://github.com/bztes/vibes-kurir/commit/34133c224689013209ba9454caa54b0217438497) Thanks [@bztes](https://github.com/bztes)! - New Kurir logo.
+
+- [`5f3e642`](https://github.com/bztes/vibes-kurir/commit/5f3e642878f1c36cab5813b2516c95f0365132de) Thanks [@bztes](https://github.com/bztes)! - The app checks `ORIGIN` at startup, so sign-in links never point to a host taken from the request
+
 ## 0.6.0
 
 ### Minor Changes
