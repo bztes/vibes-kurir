@@ -20,7 +20,7 @@ export const variables = defineEnvVars({
 	},
 	ORIGIN: {
 		description:
-			'Public URL of the admin UI, e.g. https://admin.example.com. Sign-in links and passkeys use it. Set from APP_ORIGIN in compose.yml.',
+			'Public URL of the admin UI, e.g. https://admin.example.com. Sign-in links and passkeys use it.',
 		// never taken from the Host header: sign-in links must not point elsewhere. Optional for `pnpm dev`.
 		schema: (value) => {
 			const origin = value?.trim() || undefined;

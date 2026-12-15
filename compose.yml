@@ -14,7 +14,7 @@ services:
       APP_DEFAULT_MAILBOX_GB: ${APP_DEFAULT_MAILBOX_GB:-5}
       APP_DOVEADM_URL: http://dovecot:8080
       DOVECOT_DOVEADM_PASSWORD: ${DOVECOT_DOVEADM_PASSWORD:?set DOVECOT_DOVEADM_PASSWORD in .env}
-      ORIGIN: ${APP_ORIGIN:?set APP_ORIGIN in .env, e.g. https://admin.example.com}
+      ORIGIN: ${ORIGIN:?set ORIGIN in .env, e.g. https://admin.example.com}
       # Behind Caddy: take the client IP from X-Forwarded-For (login rate limiting)
       ADDRESS_HEADER: X-Forwarded-For
       XFF_DEPTH: 1
