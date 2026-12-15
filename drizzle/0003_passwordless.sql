@@ -12,7 +12,7 @@ CREATE TABLE "setting" (
 --> statement-breakpoint
 -- unfinished two-factor logins and the old credentials (TOTP, recovery codes) go away
 DELETE FROM "session" WHERE "stage" <> 'full';--> statement-breakpoint
-DELETE FROM "credential" WHERE "type" <> 'passkey';--> statement-breakpoint
+DELETE FROM "credential" WHERE "type"::text <> 'passkey';--> statement-breakpoint
 ALTER TABLE "credential" ALTER COLUMN "type" SET DATA TYPE text;--> statement-breakpoint
 DROP TYPE "public"."credential_type";--> statement-breakpoint
 CREATE TYPE "public"."credential_type" AS ENUM('passkey');--> statement-breakpoint
