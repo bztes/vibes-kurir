@@ -13,6 +13,8 @@ const smtpOptions = (c: SmtpSettings) => ({
 	host: c.host,
 	port: c.port,
 	secure: c.secure,
+	// with a login, STARTTLS is a must: the password never goes out in clear text
+	requireTLS: !c.secure && !!c.username,
 	auth: c.username ? { user: c.username, pass: c.password ?? '' } : undefined,
 	// postfix in this stack: its certificate is for MAIL_HOSTNAME, not "postfix"
 	tls: c.host === 'postfix' ? { servername: MAIL_HOSTNAME } : undefined,

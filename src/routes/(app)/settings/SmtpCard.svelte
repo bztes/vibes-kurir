@@ -1,24 +1,20 @@
 <script lang="ts">
 	import { getSmtp, saveSmtp, verifySmtp } from '#lib/remote/smtp.remote.js';
 	import { errorMessage } from '#lib/errors.js';
-	import {
-		Alert,
-		Button,
-		Card,
-		Checkbox,
-		Field,
-		FormActions,
-		Input
-	} from '#lib/components/ui/index.js';
+	import { Alert, Button, Card, Field, FormActions, Input } from '#lib/components/ui/index.js';
+	import { input } from '#lib/components/ui/variants.js';
 
 	const saved = $derived(await getSmtp());
 
-	/** the form, reset to the saved settings whenever they change */
-	let smtp = $derived(
-		saved
-			? { ...saved, username: saved.username ?? '' }
-			: { host: 'postfix', port: 587, secure: false, username: '', password: '', from: '' }
-	);
+	/** the form (deeply reactive), reset to the saved settings whenever they change */
+	const smtp = $derived.by(() => {
+		const form = $state(
+			saved
+				? { ...saved, username: saved.username ?? '' }
+				: { host: 'postfix', port: 587, secure: false, username: '', password: '', from: '' }
+		);
+		return form;
+	});
 
 	let busy = $state<'save' | 'verify' | 'remove' | null>(null);
 	let status = $state<{ tone: 'success' | 'error'; text: string } | null>(null);
@@ -70,7 +66,18 @@
 				<Input bind:value={smtp.host} placeholder="postfix" required />
 			</Field>
 			<Field label="Port">
-				<Input bind:value={smtp.port} type="number" min={1} max={65535} required />
+				<Input
+					bind:value={smtp.port}
+					oninput={() => {
+						// the usual pairing: 465 = TLS, 587 = STARTTLS
+						if (smtp.port === 465) smtp.secure = true;
+						else if (smtp.port === 587) smtp.secure = false;
+					}}
+					type="number"
+					min={1}
+					max={65535}
+					required
+				/>
 			</Field>
 		</div>
 		<Field label="Username">
@@ -82,13 +89,26 @@
 		<Field label="Sender" hint="Must be an address the login may send as.">
 			<Input bind:value={smtp.from} placeholder="Kurir <noreply@example.com>" required />
 		</Field>
-		<Checkbox
-			checked={smtp.secure}
-			onchange={(e: Event & { currentTarget: HTMLInputElement }) =>
-				(smtp.secure = e.currentTarget.checked)}
-			label="TLS from the start"
-			description="For port 465. Otherwise STARTTLS is used when the server offers it."
-		/>
+		<Field
+			label="Encryption"
+			hint={smtp.secure
+				? 'Encrypted from the first byte.'
+				: 'Starts in plain text and switches to TLS before signing in (required with a username).'}
+		>
+			<select
+				class={input()}
+				bind:value={
+					() => (smtp.secure ? 'tls' : 'starttls'),
+					(v) => {
+						smtp.secure = v === 'tls';
+						smtp.port = smtp.secure ? 465 : 587;
+					}
+				}
+			>
+				<option value="tls">TLS (port 465)</option>
+				<option value="starttls">STARTTLS (port 587)</option>
+			</select>
+		</Field>
 		{#if status}<Alert tone={status.tone}>{status.text}</Alert>{/if}
 		<FormActions>
 			{#if saved}
