@@ -1,5 +1,17 @@
 # @bztes/vibes-mailcore
 
+## 0.8.0
+
+### Minor Changes
+
+- [`567d102`](https://github.com/bztes/vibes-kurir/commit/567d102728505db9416528758210f7b05dc52674) Thanks [@bztes](https://github.com/bztes)! - Rename `APP_ORIGIN` to `ORIGIN` in `.env`
+
+### Patch Changes
+
+- [`41e3ff8`](https://github.com/bztes/vibes-kurir/commit/41e3ff88e42d9e4314223b9efbb7dc47ca8920bb) Thanks [@bztes](https://github.com/bztes)! - New Account page for email and passkeys.
+
+- [`e1b6259`](https://github.com/bztes/vibes-kurir/commit/e1b6259721f8239876119fb6d8311814d3f6922c) Thanks [@bztes](https://github.com/bztes)! - Choose TLS or STARTTLS for the mail server; STARTTLS is required with a login
+
 ## 0.7.1
 
 ### Patch Changes
