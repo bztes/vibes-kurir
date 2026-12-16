@@ -1,5 +1,11 @@
 # @bztes/vibes-mailcore
 
+## 0.8.1
+
+### Patch Changes
+
+- [`5e1c80b`](https://github.com/bztes/vibes-kurir/commit/5e1c80be6e4eea35ad2e742d6c457220f86494c8) Thanks [@bztes](https://github.com/bztes)! - Sign-in now uses @bztes/vibes-pwdless
+
 ## 0.8.0
 
 ### Minor Changes
