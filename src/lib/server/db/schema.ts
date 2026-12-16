@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { PasskeyData } from '@bztes/vibes-pwdless/server';
 import {
 	bigint,
 	boolean,
@@ -36,14 +37,14 @@ export const session = pgTable(
 	{
 		/** sha256 of the session token; the raw token only lives in the cookie */
 		id: text('id').primaryKey(),
-		accountId: uuid('account_id')
+		userId: uuid('account_id')
 			.notNull()
 			.references(() => account.id, { onDelete: 'cascade' }),
 		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull(),
 		/** last sign-in or "confirm it's you" (null for sessions from older versions) */
 		verifiedAt: timestamp('verified_at', { withTimezone: true })
 	},
-	(t) => [index('session_account_idx').on(t.accountId)]
+	(t) => [index('session_account_idx').on(t.userId)]
 );
 
 /** A sign-in link that was sent out. Works once. */
@@ -52,27 +53,15 @@ export const loginToken = pgTable(
 	{
 		/** sha256 of the token in the link */
 		id: text('id').primaryKey(),
-		accountId: uuid('account_id')
+		userId: uuid('account_id')
 			.notNull()
 			.references(() => account.id, { onDelete: 'cascade' }),
 		/** where to go after signing in */
 		next: text('next').notNull().default('/'),
 		expiresAt: timestamp('expires_at', { withTimezone: true }).notNull()
 	},
-	(t) => [index('login_token_account_idx').on(t.accountId)]
+	(t) => [index('login_token_account_idx').on(t.userId)]
 );
-
-/** A WebAuthn credential; ids and key are base64url. */
-export type PasskeyData = {
-	credentialId: string;
-	publicKey: string;
-	/** signature counter, 0 for most synced passkeys */
-	counter: number;
-	transports?: string[];
-	/** synced to other devices (password manager, iCloud Keychain, …) */
-	backedUp: boolean;
-	name: string;
-};
 
 export const credentialType = pgEnum('credential_type', ['passkey']);
 
@@ -81,15 +70,20 @@ export const credential = pgTable(
 	'credential',
 	{
 		id: uuid('id').primaryKey().defaultRandom(),
-		accountId: uuid('account_id')
+		userId: uuid('account_id')
 			.notNull()
 			.references(() => account.id, { onDelete: 'cascade' }),
 		type: credentialType('type').notNull(),
+		/** the WebAuthn credential id, base64url */
+		key: text('key').notNull(),
 		data: jsonb('data').$type<PasskeyData>().notNull(),
 		createdAt: createdAt(),
 		lastUsedAt: timestamp('last_used_at', { withTimezone: true })
 	},
-	(t) => [index('credential_account_type_idx').on(t.accountId, t.type)]
+	(t) => [
+		index('credential_account_type_idx').on(t.userId, t.type),
+		uniqueIndex('credential_key_idx').on(t.key)
+	]
 );
 
 /** App settings set in the UI, one JSON value per key (e.g. `smtp`). */

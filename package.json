@@ -61,6 +61,7 @@
 		"vitest-browser-svelte": "^3.1.0"
 	},
 	"dependencies": {
+		"@bztes/vibes-pwdless": "^0.1.0",
 		"@node-rs/argon2": "^2.2.2",
 		"@simplewebauthn/server": "^14.2.0",
 		"drizzle-orm": "^0.45.4",

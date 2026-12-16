@@ -4,9 +4,7 @@ import { and, asc, count, eq, sql } from 'drizzle-orm';
 import { command, form, query } from '$app/server';
 import { db } from '#lib/server/db/index.js';
 import { account, domainManager } from '#lib/server/db/schema.js';
-import { emailFree, requireAdmin } from '#lib/server/auth.js';
-import { passkeyCounts, removeAllPasskeys } from '#lib/server/passkey.js';
-import { setAccountEmail, signOutEverywhere } from '#lib/server/login-link.js';
+import { auth, emailFree, requireAdmin, setAccountEmail } from '#lib/server/auth.js';
 import { createAccountSchema, email as emailSchema } from '#lib/schemas.js';
 
 const id = v.pipe(v.string(), v.uuid());
@@ -31,7 +29,7 @@ export const listAccounts = query(async () => {
 			.from(account)
 			.leftJoin(domains, eq(domains.accountId, account.id))
 			.orderBy(asc(account.email)),
-		passkeyCounts()
+		auth.passkeys.counts()
 	]);
 	return rows.map((r) => ({
 		...r,
@@ -92,5 +90,5 @@ export const deleteAccount = form(v.object({ id }), async ({ id }) => {
 /** For people who lost their devices: removes all their passkeys and signs them out. */
 export const resetAccountPasskeys = form(v.object({ id }), async ({ id }) => {
 	requireAdmin();
-	await Promise.all([removeAllPasskeys(id), signOutEverywhere(id)]);
+	await Promise.all([auth.passkeys.removeAll(id), auth.signOutEverywhere(id)]);
 });
